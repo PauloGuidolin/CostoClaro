@@ -1,7 +1,7 @@
-import { createTheme } from '@mui/material/styles'
+import { createTheme, responsiveFontSizes } from '@mui/material/styles'
 
 // Paleta de la propuesta: verde CostoClaro + ámbar de acento.
-export const theme = createTheme({
+export const theme = responsiveFontSizes(createTheme({
   palette: {
     primary: { main: '#0E7C66', dark: '#0B3B33', light: '#3FA58C', contrastText: '#fff' },
     secondary: { main: '#E0A030', contrastText: '#0B3B33' },
@@ -19,8 +19,11 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
-    MuiCard: { defaultProps: { variant: 'outlined' } },
+    // En pantallas chicas, el contenido ancho (tablas) se desliza de costado dentro de la tarjeta en vez de apretarse.
+    MuiCard: { defaultProps: { variant: 'outlined' }, styleOverrides: { root: { overflowX: 'auto' } } },
+    MuiTableCell: { styleOverrides: { root: { '@media (max-width: 899.95px)': { whiteSpace: 'nowrap' } } } },
+    MuiDialog: { styleOverrides: { paper: { '@media (max-width: 599.95px)': { margin: 12, width: 'calc(100% - 24px)', maxHeight: 'calc(100% - 24px)' } } } },
     MuiTextField: { defaultProps: { size: 'small', fullWidth: true } },
     MuiButton: { defaultProps: { disableElevation: true } },
   },
-})
+}))

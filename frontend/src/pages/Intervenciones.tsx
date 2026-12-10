@@ -131,8 +131,8 @@ export default function Intervenciones({ modo }: { modo: 'asesor' | 'empresa' })
           {asesor ? 'Todavía no registraste intervenciones.' : 'El INTI todavía no registró intervenciones en tu empresa.'}
         </Card>
       ) : (
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 2, alignItems: 'start' }}>
-          <Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 300px' }, gap: 2, alignItems: 'start' }}>
+          <Box sx={{ minWidth: 0 }}>
             {errorDetalle && <Alert severity="warning">{errorDetalle}</Alert>}
             {detalle && (
               <DetalleIntervencion detalle={detalle} alExportar={exportar}

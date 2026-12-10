@@ -16,11 +16,12 @@ export default function Inicio() {
   if (usuario) return <Navigate to={inicioDeRol(usuario.rol)} replace />
   return (
     <Box sx={{ bgcolor: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Container sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2 }}>
+      <Container sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, py: 2 }}>
         <Logo />
         <Stack direction="row" spacing={1}>
           <Button component={RouterLink} to="/ingresar" variant="outlined">Ingresar</Button>
-          <Button component={RouterLink} to="/registro" variant="contained">Registrar mi empresa</Button>
+          {/* En el celular el botón de registro ya está en el bloque principal: arriba queda solo "Ingresar". */}
+          <Button component={RouterLink} to="/registro" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>Registrar mi empresa</Button>
         </Stack>
       </Container>
       {/* El bloque principal se estira para que el footer quede siempre al fondo de la pantalla. */}
@@ -36,7 +37,7 @@ export default function Inicio() {
           <Button component={RouterLink} to="/registro" variant="contained" size="large">Registrar mi empresa</Button>
         </Container>
       </Box>
-      <Container sx={{ py: 6 }}>
+      <Container sx={{ py: { xs: 4, md: 6 } }}>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' } }}>
           {BENEFICIOS.map(([t, d]) => (
             <Card key={t} sx={{ p: 2.5 }}>
@@ -46,7 +47,7 @@ export default function Inicio() {
           ))}
         </Box>
       </Container>
-      <Box sx={{ bgcolor: 'primary.dark', color: '#9fc9bc', py: 2, textAlign: 'center', fontSize: 13 }}>
+      <Box sx={{ bgcolor: 'primary.dark', color: '#9fc9bc', py: 2, px: 2, textAlign: 'center', fontSize: 13 }}>
         CostoClaro · Sistema de costeo para pymes alimenticias · Prácticas Profesionales TUP
       </Box>
     </Box>

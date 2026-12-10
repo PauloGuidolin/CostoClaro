@@ -22,6 +22,7 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined'
 import LabelIcon from '@mui/icons-material/LabelOutlined'
 import CommentIcon from '@mui/icons-material/CommentOutlined'
+import MenuIcon from '@mui/icons-material/Menu'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
 import StraightenIcon from '@mui/icons-material/StraightenOutlined'
 import InsightsIcon from '@mui/icons-material/InsightsOutlined'
@@ -75,43 +76,60 @@ export default function Layout() {
   const navegar = useNavigate()
   const { pathname } = useLocation()
   const [ancla, setAncla] = useState<HTMLElement | null>(null)
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const noLeidas = useAlertasNoLeidas(usuario ? E.includes(usuario.rol) : false, pathname)
   if (!usuario) return null
   const items = ITEMS.filter((i) => i.roles.includes(usuario.rol))
 
+  // En pantallas chicas el menú se esconde y se abre con el botón ☰; en la PC queda fijo.
+  const menu = (
+    <>
+      <Box sx={{ p: 2, pb: 1 }}>
+        <Logo claro />
+      </Box>
+      <List dense sx={{ px: 1 }}>
+        {items.map((i) => {
+          const activo = pathname.startsWith(i.ruta)
+          return (
+            <ListItemButton
+              key={i.ruta}
+              onClick={() => { navegar(i.ruta); setMenuAbierto(false) }}
+              sx={{
+                borderRadius: 1.5, mb: 0.25, opacity: i.disponible ? 1 : 0.55,
+                bgcolor: activo ? 'primary.main' : 'transparent',
+                '&:hover': { bgcolor: activo ? 'primary.main' : 'rgba(255,255,255,.08)' },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 34, color: activo ? '#fff' : '#8fc4b5' }}>{i.icono}</ListItemIcon>
+              <ListItemText primary={i.texto} slotProps={{ primary: { sx: { fontSize: 14, color: activo ? '#fff' : 'inherit', fontWeight: activo ? 600 : 400 } } }} />
+            </ListItemButton>
+          )
+        })}
+      </List>
+    </>
+  )
+  const papel = { width: ANCHO, bgcolor: 'primary.dark', color: '#cfe9e1', border: 0 }
+
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <Drawer
-        variant="permanent"
-        sx={{ width: ANCHO, '& .MuiDrawer-paper': { width: ANCHO, bgcolor: 'primary.dark', color: '#cfe9e1', border: 0 } }}
-      >
-        <Box sx={{ p: 2, pb: 1 }}>
-          <Logo claro />
-        </Box>
-        <List dense sx={{ px: 1 }}>
-          {items.map((i) => {
-            const activo = pathname.startsWith(i.ruta)
-            return (
-              <ListItemButton
-                key={i.ruta}
-                onClick={() => navegar(i.ruta)}
-                sx={{
-                  borderRadius: 1.5, mb: 0.25, opacity: i.disponible ? 1 : 0.55,
-                  bgcolor: activo ? 'primary.main' : 'transparent',
-                  '&:hover': { bgcolor: activo ? 'primary.main' : 'rgba(255,255,255,.08)' },
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 34, color: activo ? '#fff' : '#8fc4b5' }}>{i.icono}</ListItemIcon>
-                <ListItemText primary={i.texto} slotProps={{ primary: { sx: { fontSize: 14, color: activo ? '#fff' : 'inherit', fontWeight: activo ? 600 : 400 } } }} />
-              </ListItemButton>
-            )
-          })}
-        </List>
+      <Drawer variant="temporary" open={menuAbierto} onClose={() => setMenuAbierto(false)}
+        slotProps={{ root: { keepMounted: true } }}
+        sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': papel }}>
+        {menu}
+      </Drawer>
+      <Drawer variant="permanent" sx={{ display: { xs: 'none', md: 'block' }, width: ANCHO, flexShrink: 0, '& .MuiDrawer-paper': papel }}>
+        {menu}
       </Drawer>
 
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 3, py: 1.5, bgcolor: '#fff', borderBottom: '1px solid #e3e8e6' }}>
-          <Typography sx={{ fontWeight: 600, color: 'text.secondary' }}>{usuario.empresaNombre ?? ''}</Typography>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, px: { xs: 1, sm: 3 }, py: { xs: 1, sm: 1.5 },
+          bgcolor: '#fff', borderBottom: '1px solid #e3e8e6', position: 'sticky', top: 0, zIndex: 10 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
+            <IconButton onClick={() => setMenuAbierto(true)} aria-label="Abrir menú" sx={{ display: { md: 'none' } }}>
+              <MenuIcon />
+            </IconButton>
+            <Typography noWrap sx={{ fontWeight: 600, color: 'text.secondary' }}>{usuario.empresaNombre ?? ''}</Typography>
+          </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {E.includes(usuario.rol) && (
             <Tooltip title={noLeidas ? `${noLeidas} ${noLeidas === 1 ? 'alerta nueva' : 'alertas nuevas'}` : 'Alertas'}>
@@ -127,7 +145,7 @@ export default function Layout() {
             <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.light', fontSize: 14 }}>
               {usuario.nombre.slice(0, 1).toUpperCase()}
             </Avatar>
-            <Box sx={{ lineHeight: 1.2 }}>
+            <Box sx={{ lineHeight: 1.2, display: { xs: 'none', sm: 'block' } }}>
               <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{usuario.nombre}</Typography>
               <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{usuario.rolDescripcion}</Typography>
             </Box>
@@ -148,7 +166,7 @@ export default function Layout() {
             </MenuItem>
           </Menu>
         </Box>
-        <Box sx={{ p: 3, maxWidth: 1200 }}>
+        <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 }, maxWidth: 1200 }}>
           <Outlet />
         </Box>
       </Box>
