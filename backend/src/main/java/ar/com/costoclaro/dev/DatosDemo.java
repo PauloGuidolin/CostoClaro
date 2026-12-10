@@ -354,7 +354,7 @@ public class DatosDemo implements CommandLineRunner {
     }
 
     private static GuardarEnvase envase(String nombre, TipoEnvase tipo, String precio, String unidades, String proveedor, LocalDate fecha) {
-        return new GuardarEnvase(nombre, tipo, new BigDecimal(precio), new BigDecimal(unidades), proveedor, fecha);
+        return new GuardarEnvase(nombre, tipo, new BigDecimal(precio), null, new BigDecimal(unidades), proveedor, fecha);
     }
 
     private void crear(Empresa e, String nombre, String email, Rol rol, String organismo) {

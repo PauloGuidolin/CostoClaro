@@ -12,6 +12,20 @@ import ar.com.costoclaro.insumo.InsumoDtos.TipoAjuste;
 class PrecioUnitarioTest {
 
     @Test
+    void envasePorPackDe50A7000Da140PorUnidad() {
+        var d = new InsumoDtos.GuardarEnvase("Pote", TipoEnvase.OTRO, null, new BigDecimal("7000"), new BigDecimal("50"), null, java.time.LocalDate.now());
+        var p = InsumoServicio.precioEnvase(d);
+        assertEquals(new BigDecimal("7000.00"), p.empaque());
+        assertEquals(new BigDecimal("140.0000"), p.unitario());
+    }
+
+    @Test
+    void envasePorUnidadCalculaElEmpaque() {
+        var d = new InsumoDtos.GuardarEnvase("Pote", TipoEnvase.OTRO, new BigDecimal("5000"), null, new BigDecimal("50"), null, java.time.LocalDate.now());
+        assertEquals(new BigDecimal("250000.00"), InsumoServicio.precioEnvase(d).empaque());
+    }
+
+    @Test
     void cajonDe20KgA18000Da900PorKg() {
         assertEquals(new BigDecimal("900.0000"), InsumoServicio.precioUnitario(new BigDecimal("18000"), new BigDecimal("20")));
     }

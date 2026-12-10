@@ -1,7 +1,7 @@
 import {
   Alert, Box, Button, Card, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton,
   InputAdornment, ListItemIcon, Menu, MenuItem, Snackbar, Table, TableBody, TableCell, TableHead, TablePagination,
-  TableRow, TableSortLabel, TextField, Typography,
+  TableRow, TableSortLabel, TextField, ToggleButton, ToggleButtonGroup, Typography,
 } from '@mui/material'
 import MoreIcon from '@mui/icons-material/MoreVert'
 import EditIcon from '@mui/icons-material/EditOutlined'
@@ -22,7 +22,10 @@ interface Formulario {
   id?: number
   nombre: string
   tipoEnvase: TipoEnvase | ''
-  precioUnitario: string
+  /** Cómo se compra: suelto (por unidad) o en pack/caja de varias unidades. */
+  compra: 'UNIDAD' | 'PACK'
+  /** Precio por unidad o precio del pack, según {@code compra}. */
+  precio: string
   unidadesPorEmpaque: string
   proveedor: string
   fechaPrecio: string
@@ -30,7 +33,7 @@ interface Formulario {
 
 type Columna = 'nombre' | 'tipo' | 'unidad' | 'precio' | 'proveedor' | 'fecha'
 const COLUMNAS: [Columna, string, 'left' | 'right'][] = [
-  ['nombre', 'Envase', 'left'], ['tipo', 'Tipo', 'left'], ['unidad', 'Unidad', 'left'],
+  ['nombre', 'Envase', 'left'], ['tipo', 'Tipo', 'left'], ['unidad', 'Se compra', 'left'],
   ['precio', 'Precio unitario ($)', 'right'], ['proveedor', 'Proveedor', 'left'], ['fecha', 'Últ. actualización', 'left'],
 ]
 
@@ -67,20 +70,23 @@ export default function Envases() {
   ), [lista, busqueda, filtroTipo])
 
   const tabla = useTabla<Insumo, Columna>(filtradas, {
-    nombre: (e) => e.nombre, tipo: (e) => e.tipoEnvaseDescripcion, unidad: (e) => e.unidadSimbolo,
+    nombre: (e) => e.nombre, tipo: (e) => e.tipoEnvaseDescripcion, unidad: (e) => e.cantidadPorCompra,
     precio: (e) => e.precioUnitario, proveedor: (e) => e.proveedor, fecha: (e) => e.fechaPrecio,
   }, 'nombre', 8)
 
   const abrirNuevo = () => {
     setErrores({}); setErrorForm(null)
-    setForm({ nombre: '', tipoEnvase: '', precioUnitario: '', unidadesPorEmpaque: '1', proveedor: '', fechaPrecio: hoyIso() })
+    setForm({ nombre: '', tipoEnvase: '', compra: 'PACK', precio: '', unidadesPorEmpaque: '', proveedor: '', fechaPrecio: hoyIso() })
   }
 
   const abrirEdicion = (e: Insumo) => {
     setErrores({}); setErrorForm(null)
     setForm({
-      id: e.id, nombre: e.nombre, tipoEnvase: e.tipoEnvase ?? '', precioUnitario: String(e.precioUnitario),
-      unidadesPorEmpaque: String(e.cantidadPorCompra), proveedor: e.proveedor ?? '', fechaPrecio: e.fechaPrecio,
+      id: e.id, nombre: e.nombre, tipoEnvase: e.tipoEnvase ?? '',
+      ...(e.cantidadPorCompra > 1
+        ? { compra: 'PACK' as const, precio: String(e.precioCompra), unidadesPorEmpaque: String(e.cantidadPorCompra) }
+        : { compra: 'UNIDAD' as const, precio: String(e.precioUnitario), unidadesPorEmpaque: '1' }),
+      proveedor: e.proveedor ?? '', fechaPrecio: e.fechaPrecio,
     })
   }
 
@@ -89,14 +95,20 @@ export default function Envases() {
     const e: Record<string, string> = {}
     if (!form.nombre.trim()) e.nombre = 'Este campo es obligatorio'
     if (!form.tipoEnvase) e.tipoEnvase = 'Este campo es obligatorio'
-    if (!(Number(form.precioUnitario) > 0)) e.precioUnitario = 'El precio debe ser mayor a cero'
-    if (!(Number(form.unidadesPorEmpaque) >= 1)) e.unidadesPorEmpaque = 'Debe ser al menos 1'
+    if (!(Number(form.precio) > 0)) e.precio = 'El precio debe ser mayor a cero'
+    if (form.compra === 'PACK' && !(Number(form.unidadesPorEmpaque) >= 2)) e.unidadesPorEmpaque = 'Un pack tiene al menos 2 unidades'
     if (!form.fechaPrecio) e.fechaPrecio = 'Este campo es obligatorio'
     else if (form.fechaPrecio > hoyIso()) e.fechaPrecio = 'La fecha no puede ser futura'
     setErrores(e); setErrorForm(null)
     if (Object.keys(e).length) return
 
-    const cuerpo = { ...form, precioUnitario: Number(form.precioUnitario), unidadesPorEmpaque: Number(form.unidadesPorEmpaque) }
+    const pack = form.compra === 'PACK'
+    const cuerpo = {
+      nombre: form.nombre, tipoEnvase: form.tipoEnvase, proveedor: form.proveedor, fechaPrecio: form.fechaPrecio,
+      unidadesPorEmpaque: pack ? Number(form.unidadesPorEmpaque) : 1,
+      precioEmpaque: pack ? Number(form.precio) : null,
+      precioUnitario: pack ? null : Number(form.precio),
+    }
     try {
       if (form.id) await api.put(`/envases/${form.id}`, cuerpo)
       else await api.post('/envases', cuerpo)
@@ -104,7 +116,9 @@ export default function Envases() {
       setForm(null); cargar()
     } catch (err) {
       if (err instanceof ApiError) {
-        setErrores(err.estado === 409 ? { ...err.campos, nombre: err.message } : err.campos)
+        const campos = { ...err.campos }
+        if (campos.precioUnitario || campos.precioEmpaque) campos.precio = campos.precioUnitario || campos.precioEmpaque
+        setErrores(err.estado === 409 ? { ...campos, nombre: err.message } : campos)
         setErrorForm(err.message)
       }
     }
@@ -125,8 +139,9 @@ export default function Envases() {
     api.descargar('/envases/excel', 'envases.xlsx', { ids: tabla.ordenadas.map((e) => e.id) })
       .catch((e: ApiError) => setError(e.message))
 
-  const precioEmpaque = form && Number(form.precioUnitario) > 0 && Number(form.unidadesPorEmpaque) >= 1
-    ? Number(form.precioUnitario) * Number(form.unidadesPorEmpaque) : null
+  // Precio por unidad que resulta del pack (ej. 50 u a $ 7.000 → $ 140 c/u), para mostrarlo mientras se carga.
+  const porUnidad = form && form.compra === 'PACK' && Number(form.precio) > 0 && Number(form.unidadesPorEmpaque) >= 1
+    ? Number(form.precio) / Number(form.unidadesPorEmpaque) : null
 
   return (
     <>
@@ -173,7 +188,7 @@ export default function Envases() {
               <TableRow key={e.id} hover>
                 <TableCell sx={{ fontWeight: 600 }}>{e.nombre}</TableCell>
                 <TableCell>{e.tipoEnvaseDescripcion}</TableCell>
-                <TableCell>{e.unidadSimbolo === 'u' ? 'unidad' : e.unidadSimbolo}</TableCell>
+                <TableCell>{e.cantidadPorCompra > 1 ? `Pack x ${e.cantidadPorCompra.toLocaleString('es-AR')} · $ ${pesos(e.precioCompra)}` : 'Por unidad'}</TableCell>
                 <TableCell align="right">{pesos(e.precioUnitario)}</TableCell>
                 <TableCell>{e.proveedor ?? '—'}</TableCell>
                 <TableCell sx={{ color: e.desactualizado ? 'warning.main' : undefined }}>{fecha(e.fechaPrecio)}</TableCell>
@@ -235,25 +250,40 @@ export default function Envases() {
           <DialogContent sx={{ pt: '8px !important' }}>
             <TextField label="Nombre *" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })}
               error={!!errores.nombre} helperText={errores.nombre || ' '} />
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
               <TextField select label="Tipo *" value={form.tipoEnvase} onChange={(e) => setForm({ ...form, tipoEnvase: e.target.value as TipoEnvase })}
                 error={!!errores.tipoEnvase} helperText={errores.tipoEnvase || ' '}>
                 {tipos.map((t) => <MenuItem key={t.valor} value={t.valor}>{t.descripcion}</MenuItem>)}
               </TextField>
-              <TextField label="Precio unitario *" type="number" value={form.precioUnitario}
-                onChange={(e) => setForm({ ...form, precioUnitario: e.target.value })}
-                error={!!errores.precioUnitario} helperText={errores.precioUnitario || ' '}
-                slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> }, htmlInput: { min: 0, step: 'any' } }} />
-              <TextField label="Unidades por empaque de compra *" type="number" value={form.unidadesPorEmpaque}
-                onChange={(e) => setForm({ ...form, unidadesPorEmpaque: e.target.value })}
-                error={!!errores.unidadesPorEmpaque}
-                helperText={errores.unidadesPorEmpaque || (precioEmpaque !== null ? `Empaque: $ ${pesos(precioEmpaque)}` : ' ')}
-                slotProps={{ htmlInput: { min: 1, step: 1 } }} />
               <TextField label="Fecha del precio *" type="date" value={form.fechaPrecio}
                 onChange={(e) => setForm({ ...form, fechaPrecio: e.target.value })}
                 error={!!errores.fechaPrecio} helperText={errores.fechaPrecio || ' '}
                 slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hoyIso() } }} />
             </Box>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>¿Cómo lo comprás?</Typography>
+            <ToggleButtonGroup exclusive size="small" color="primary" value={form.compra} sx={{ mb: 2 }}
+              onChange={(_, v) => v && setForm({ ...form, compra: v, precio: '', unidadesPorEmpaque: v === 'PACK' ? '' : '1' })}>
+              <ToggleButton value="PACK" sx={{ px: 2 }}>En pack o caja</ToggleButton>
+              <ToggleButton value="UNIDAD" sx={{ px: 2 }}>Por unidad</ToggleButton>
+            </ToggleButtonGroup>
+            {form.compra === 'PACK' ? (
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: 2 }}>
+                <TextField label="Unidades por pack *" type="number" value={form.unidadesPorEmpaque} placeholder="Ej.: 50"
+                  onChange={(e) => setForm({ ...form, unidadesPorEmpaque: e.target.value })}
+                  error={!!errores.unidadesPorEmpaque} helperText={errores.unidadesPorEmpaque || ' '}
+                  slotProps={{ input: { endAdornment: <InputAdornment position="end">u</InputAdornment> }, htmlInput: { min: 2, step: 1 } }} />
+                <TextField label="Precio del pack *" type="number" value={form.precio}
+                  onChange={(e) => setForm({ ...form, precio: e.target.value })}
+                  error={!!errores.precio}
+                  helperText={errores.precio || (porUnidad !== null ? `= $ ${pesos(porUnidad)} por unidad` : ' ')}
+                  slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> }, htmlInput: { min: 0, step: 'any' } }} />
+              </Box>
+            ) : (
+              <TextField label="Precio por unidad *" type="number" value={form.precio}
+                onChange={(e) => setForm({ ...form, precio: e.target.value })}
+                error={!!errores.precio} helperText={errores.precio || ' '}
+                slotProps={{ input: { startAdornment: <InputAdornment position="start">$</InputAdornment> }, htmlInput: { min: 0, step: 'any' } }} />
+            )}
             <TextField label="Proveedor" value={form.proveedor} onChange={(e) => setForm({ ...form, proveedor: e.target.value })} helperText=" " />
             {form.id && (
               <Typography sx={{ fontSize: 13, color: 'text.secondary', mb: 1 }}>

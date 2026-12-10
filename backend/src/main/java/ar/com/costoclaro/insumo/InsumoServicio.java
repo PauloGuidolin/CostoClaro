@@ -145,8 +145,9 @@ public class InsumoServicio {
         String nombre = d.nombre().trim();
         validarNombreLibre(empresaId, TipoInsumo.ENVASE, nombre);
         Insumo e = new Insumo(empresas.getReferenceById(empresaId), TipoInsumo.ENVASE);
+        PrecioEnvase p = precioEnvase(d);
         copiarEnvase(e, d);
-        registrarPrecio(e, precioEmpaque(d), d.precioUnitario(), d.fechaPrecio(), usuarioId);
+        registrarPrecio(e, p.empaque(), p.unitario(), d.fechaPrecio(), usuarioId);
         return InsumoDto.de(e, diasDesactualizado(empresaId));
     }
 
@@ -157,12 +158,12 @@ public class InsumoServicio {
         if (!e.getNombre().equalsIgnoreCase(nombre)) {
             validarNombreLibre(empresaId, TipoInsumo.ENVASE, nombre);
         }
+        PrecioEnvase p = precioEnvase(d);
         copiarEnvase(e, d);
-        BigDecimal empaque = precioEmpaque(d);
-        if (cambioPrecio(e, empaque, d.precioUnitario(), d.fechaPrecio())) {
+        if (cambioPrecio(e, p.empaque(), p.unitario(), d.fechaPrecio())) {
             BigDecimal anterior = e.getPrecioUnitario();
-            registrarPrecio(e, empaque, d.precioUnitario(), d.fechaPrecio(), usuarioId);
-            recalcular(empresaId, causa(e.getNombre(), anterior, d.precioUnitario())); // historia #12, criterio 4
+            registrarPrecio(e, p.empaque(), p.unitario(), d.fechaPrecio(), usuarioId);
+            recalcular(empresaId, causa(e.getNombre(), anterior, p.unitario())); // historia #12, criterio 4
         }
         return InsumoDto.de(e, diasDesactualizado(empresaId));
     }
@@ -337,8 +338,22 @@ public class InsumoServicio {
         return precioCompra.divide(cantidadPorCompra, 4, RoundingMode.HALF_UP);
     }
 
-    private static BigDecimal precioEmpaque(GuardarEnvase d) {
-        return d.precioUnitario().multiply(d.unidadesPorEmpaque()).setScale(2, RoundingMode.HALF_UP);
+    record PrecioEnvase(BigDecimal empaque, BigDecimal unitario) {
+    }
+
+    /**
+     * Precio del empaque y por unidad de un envase. Si se informó el precio del pack (ej. 50 u a $ 7.000) se divide
+     * ($ 140 c/u); si no, el del empaque es el unitario por la cantidad.
+     */
+    static PrecioEnvase precioEnvase(GuardarEnvase d) {
+        if (d.precioEmpaque() != null) {
+            BigDecimal empaque = d.precioEmpaque().setScale(2, RoundingMode.HALF_UP);
+            return new PrecioEnvase(empaque, precioUnitario(empaque, d.unidadesPorEmpaque()));
+        }
+        if (d.precioUnitario() == null) {
+            throw ApiException.campos(java.util.Map.of("precioUnitario", "Ingresá el precio por unidad o por empaque"));
+        }
+        return new PrecioEnvase(d.precioUnitario().multiply(d.unidadesPorEmpaque()).setScale(2, RoundingMode.HALF_UP), d.precioUnitario());
     }
 
     private static boolean cambioPrecio(Insumo i, BigDecimal compra, BigDecimal unitario, LocalDate fecha) {

@@ -52,12 +52,15 @@ public final class InsumoDtos {
             @NotNull(message = OBLIGATORIO) @PastOrPresent(message = "La fecha no puede ser futura") LocalDate fechaPrecio) {
     }
 
-    /** Alta y edición de envase (historia #12). */
+    /**
+     * Alta y edición de envase (historia #12). El precio se informa por unidad ({@code precioUnitario}) o por empaque de
+     * compra ({@code precioEmpaque}, por ejemplo el pack de 50 u); si viene el del empaque, tiene prioridad.
+     */
     public record GuardarEnvase(
             @NotBlank(message = OBLIGATORIO) @Size(max = 120) String nombre,
             @NotNull(message = OBLIGATORIO) TipoEnvase tipoEnvase,
-            @NotNull(message = OBLIGATORIO)
             @DecimalMin(value = "0", inclusive = false, message = "El precio debe ser mayor a cero") BigDecimal precioUnitario,
+            @DecimalMin(value = "0", inclusive = false, message = "El precio debe ser mayor a cero") BigDecimal precioEmpaque,
             @NotNull(message = OBLIGATORIO)
             @DecimalMin(value = "1", message = "Debe ser al menos 1") BigDecimal unidadesPorEmpaque,
             @Size(max = 120) String proveedor,
