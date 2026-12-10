@@ -11,6 +11,8 @@ interface Sesion {
   actualizarUsuario: (u: Usuario) => void
   tieneRol: (...roles: Rol[]) => boolean
   mensajeSalida: string | null
+  /** {@code true} si el usuario cerró la sesión a propósito (no por vencimiento): las páginas protegidas llevan al inicio. */
+  salioVoluntariamente: boolean
 }
 
 const Contexto = createContext<Sesion | null>(null)
@@ -19,11 +21,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
   const [cargando, setCargando] = useState(true)
   const [mensajeSalida, setMensajeSalida] = useState<string | null>(null)
+  const [salioVoluntariamente, setSalioVoluntariamente] = useState(false)
 
   const salir = useCallback((motivo?: string) => {
     guardarToken(null)
     setUsuario(null)
     setMensajeSalida(motivo ?? null)
+    setSalioVoluntariamente(!motivo)
   }, [])
 
   useEffect(() => {
@@ -43,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     guardarToken(r.token)
     setUsuario(r.usuario)
     setMensajeSalida(null)
+    setSalioVoluntariamente(false)
     return r.usuario
   }
 
@@ -51,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       usuario,
       cargando,
       mensajeSalida,
+      salioVoluntariamente,
       ingresar: async (email, password, recordarme) =>
         iniciar(await api.post<RespuestaSesion>('/auth/login', { email, password, recordarme })),
       registrar: async (datos) => iniciar(await api.post<RespuestaSesion>('/auth/registro', datos)),
@@ -58,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       actualizarUsuario: setUsuario,
       tieneRol: (...roles) => !!usuario && roles.includes(usuario.rol),
     }),
-    [usuario, cargando, mensajeSalida, salir],
+    [usuario, cargando, mensajeSalida, salioVoluntariamente, salir],
   )
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>

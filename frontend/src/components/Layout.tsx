@@ -161,7 +161,7 @@ export default function Layout() {
               </MenuItem>
             )}
             <Divider />
-            <MenuItem onClick={() => { setAncla(null); salir(); navegar('/') }}>
+            <MenuItem onClick={() => { setAncla(null); salir() }}>
               <ListItemIcon><LogoutIcon fontSize="small" /></ListItemIcon>Cerrar sesión
             </MenuItem>
           </Menu>
