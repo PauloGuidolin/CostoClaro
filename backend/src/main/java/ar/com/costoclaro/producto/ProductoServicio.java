@@ -48,11 +48,12 @@ public class ProductoServicio {
     private final ParametrosCosteoRepositorio parametros;
     private final CosteoServicio costeo;
     private final PrecioServicio precios;
+    private final ar.com.costoclaro.sectorial.ProductoTipoRepositorio tiposProducto;
 
     public ProductoServicio(ProductoRepositorio productos, CategoriaProductoRepositorio categorias, EmpresaRepositorio empresas,
                             UnidadMedidaRepositorio unidades, InsumoRepositorio insumos, PuestoRepositorio puestos,
                             ParametrosCosteoRepositorio parametros, CosteoServicio costeo,
-                            PrecioServicio precios) {
+                            PrecioServicio precios, ar.com.costoclaro.sectorial.ProductoTipoRepositorio tiposProducto) {
         this.productos = productos;
         this.categorias = categorias;
         this.empresas = empresas;
@@ -62,6 +63,7 @@ public class ProductoServicio {
         this.parametros = parametros;
         this.costeo = costeo;
         this.precios = precios;
+        this.tiposProducto = tiposProducto;
     }
 
     // ---------- Consultas ----------
@@ -276,6 +278,7 @@ public class ProductoServicio {
         c.setUnidad(o.getUnidad());
         c.setMermaProceso(o.getMermaProceso());
         c.setDescripcion(o.getDescripcion());
+        c.setProductoTipoId(o.getProductoTipoId());
         c.setKwh(o.getKwh());
         c.setGasM3(o.getGasM3());
         c.setMargen(o.getMargen());
@@ -383,6 +386,10 @@ public class ProductoServicio {
         p.setUnidad(unidad);
         p.setMermaProceso(d.mermaProceso());
         p.setDescripcion(d.descripcion() == null || d.descripcion().isBlank() ? null : d.descripcion().trim());
+        if (d.productoTipoId() != null && !tiposProducto.existsById(d.productoTipoId())) {
+            throw ApiException.campos(java.util.Map.of("productoTipoId", "El tipo de producto no es válido"));
+        }
+        p.setProductoTipoId(d.productoTipoId());
     }
 
     private Producto buscar(Long empresaId, Long id) {
@@ -417,7 +424,8 @@ public class ProductoServicio {
 
     static DatosGenerales datosDe(Producto p) {
         return new DatosGenerales(p.getNombre(), p.getCategoria().getId(), p.getTipo(), p.getCodigo(), p.getRendimiento(),
-                p.getUnidadRendimiento(), p.getUnidad() != null ? p.getUnidad().getId() : null, p.getMermaProceso(), p.getDescripcion());
+                p.getUnidadRendimiento(), p.getUnidad() != null ? p.getUnidad().getId() : null, p.getMermaProceso(), p.getDescripcion(),
+                p.getProductoTipoId());
     }
 
     static Ficha fichaDe(Producto p) {

@@ -6,6 +6,10 @@ import Ingresar from './pages/Ingresar'
 import ActualizarPrecios from './pages/ActualizarPrecios'
 import Asesoramiento from './pages/Asesoramiento'
 import Intervenciones from './pages/Intervenciones'
+import Comparativa from './pages/Comparativa'
+import IndicadoresSectoriales from './pages/IndicadoresSectoriales'
+import SolicitudesAsesor from './pages/SolicitudesAsesor'
+import AdminProductosTipo from './pages/AdminProductosTipo'
 import EmpresaAsesorada from './pages/EmpresaAsesorada'
 import MisEmpresas from './pages/MisEmpresas'
 import ObservacionesAsesor from './pages/ObservacionesAsesor'
@@ -38,9 +42,8 @@ import Usuarios from './pages/Usuarios'
 const EMPRESA: Rol[] = ['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION', 'RESPONSABLE_COMERCIAL']
 
 // Secciones planificadas (ver punto 11 de la propuesta) que todavía muestran "Próximamente".
-const PENDIENTES: [string, string, string][] = [
-  ['comparativa', 'Comparativa con tu rubro', 'Sprint 8'],
-]
+// Desde el Sprint 8 no queda ninguna: todas las secciones del menú están implementadas.
+const PENDIENTES: [string, string, string][] = []
 
 export default function App() {
   return (
@@ -71,6 +74,7 @@ export default function App() {
         <Route path="/app/reportes" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Reportes /></Protegida>} />
         <Route path="/app/asesoramiento" element={<Protegida roles={['ADMIN_EMPRESA']}><Asesoramiento /></Protegida>} />
         <Route path="/app/intervenciones" element={<Protegida roles={['ADMIN_EMPRESA']}><Intervenciones modo="empresa" /></Protegida>} />
+        <Route path="/app/comparativa" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Comparativa /></Protegida>} />
         <Route path="/app/alertas" element={<Protegida roles={EMPRESA}><Alertas /></Protegida>} />
         {PENDIENTES.map(([ruta, titulo, sprint]) => (
           <Route key={ruta} path={`/app/${ruta}`} element={<Protegida roles={EMPRESA}><Proximamente titulo={titulo} sprint={sprint} /></Protegida>} />
@@ -80,10 +84,12 @@ export default function App() {
         <Route path="/asesor/empresas/:empresaId/productos/:id" element={<Protegida roles={['ASESOR']}><HojaAsesor /></Protegida>} />
         <Route path="/asesor/intervenciones" element={<Protegida roles={['ASESOR']}><Intervenciones modo="asesor" /></Protegida>} />
         <Route path="/asesor/observaciones" element={<Protegida roles={['ASESOR']}><ObservacionesAsesor /></Protegida>} />
-        <Route path="/asesor/indicadores" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Indicadores sectoriales" sprint="Sprint 8" /></Protegida>} />
+        <Route path="/asesor/indicadores" element={<Protegida roles={['ASESOR']}><IndicadoresSectoriales /></Protegida>} />
+        <Route path="/asesor/solicitudes" element={<Protegida roles={['ASESOR']}><SolicitudesAsesor /></Protegida>} />
         <Route path="/admin/empresas" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminEmpresas /></Protegida>} />
         <Route path="/admin/asesores" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminAsesores /></Protegida>} />
         <Route path="/admin/rubros" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminRubros /></Protegida>} />
+        <Route path="/admin/productos-tipo" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminProductosTipo /></Protegida>} />
         <Route path="/admin/unidades" element={<Protegida roles={['ADMIN_SISTEMA']}><Unidades /></Protegida>} />
       </Route>
 

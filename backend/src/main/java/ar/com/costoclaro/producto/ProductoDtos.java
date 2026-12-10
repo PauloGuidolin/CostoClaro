@@ -43,7 +43,8 @@ public final class ProductoDtos {
             @NotNull(message = OBLIGATORIO)
             @DecimalMin(value = "0", message = "La merma debe estar entre 0 % y 99 %")
             @DecimalMax(value = "99", message = "La merma debe estar entre 0 % y 99 %") BigDecimal mermaProceso,
-            @Size(max = 500) String descripcion) {
+            @Size(max = 500) String descripcion,
+            Long productoTipoId) {
     }
 
     /** Un ingrediente: {@code insumoId} o {@code semielaboradoId}, con la cantidad en la unidad elegida. */

@@ -227,7 +227,7 @@ public final class DocumentoPdf {
         PdfPCell datos = new PdfPCell();
         datos.setBorder(Rectangle.NO_BORDER);
         datos.addElement(new Paragraph(m.razonSocial(), EMPRESA));
-        datos.addElement(new Paragraph("CUIT " + m.cuitFormateado() + " · " + m.condicionIvaTexto(), PEQUENA));
+        if (m.cuit() != null) datos.addElement(new Paragraph("CUIT " + m.cuitFormateado() + " · " + m.condicionIvaTexto(), PEQUENA));
         if (m.domicilio() != null) datos.addElement(new Paragraph(m.domicilio(), PEQUENA));
         t.addCell(datos);
 

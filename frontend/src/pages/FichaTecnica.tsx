@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/cliente'
 import type {
-  Categoria, Costeo, Ficha, IngredienteFicha, Insumo, ProductoFila, Puesto, TipoProducto, Unidad,
+  Categoria, Costeo, Ficha, IngredienteFicha, Insumo, ProductoFila, Puesto, TipoProducto, Unidad, ProductoTipo,
 } from '../api/tipos'
 import CampoNumero from '../components/CampoNumero'
 import Titulo from '../components/Titulo'
@@ -18,7 +18,7 @@ const PASOS = ['Datos generales', 'Ingredientes', 'Proceso', 'Presentaciones']
 
 const FICHA_VACIA: Ficha = {
   id: null, estado: null,
-  datos: { nombre: '', categoriaId: null, tipo: 'TERMINADO', codigo: '', rendimiento: null, unidadRendimiento: '', unidadId: null, mermaProceso: 0, descripcion: '' },
+  datos: { nombre: '', categoriaId: null, tipo: 'TERMINADO', codigo: '', rendimiento: null, unidadRendimiento: '', unidadId: null, mermaProceso: 0, descripcion: '', productoTipoId: null },
   ingredientes: [], manoObra: [], kwh: 0, gasM3: 0, margen: null, iva: null, presentaciones: [],
 }
 
@@ -40,6 +40,7 @@ export default function FichaTecnica() {
   const [cancelar, setCancelar] = useState(false)
 
   const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [tiposSector, setTiposSector] = useState<ProductoTipo[]>([])
   const [unidades, setUnidades] = useState<Unidad[]>([])
   const [insumos, setInsumos] = useState<Insumo[]>([])
   const [envases, setEnvases] = useState<Insumo[]>([])
@@ -48,6 +49,7 @@ export default function FichaTecnica() {
 
   useEffect(() => {
     api.get<Categoria[]>('/categorias').then(setCategorias).catch(() => {})
+    api.get<ProductoTipo[]>('/productos-tipo').then(setTiposSector).catch(() => {})
     api.get<Unidad[]>('/unidades').then(setUnidades).catch(() => {})
     api.get<Insumo[]>('/insumos').then(setInsumos).catch(() => {})
     api.get<Insumo[]>('/envases').then(setEnvases).catch(() => {})
@@ -157,7 +159,7 @@ export default function FichaTecnica() {
             ))}
           </Stepper>
 
-          {paso === 0 && <PasoDatos ficha={ficha} setDatos={setDatos} errores={errores} categorias={categorias} unidades={unidades} />}
+          {paso === 0 && <PasoDatos ficha={ficha} setDatos={setDatos} errores={errores} categorias={categorias} unidades={unidades} tiposSector={tiposSector} />}
           {paso === 1 && (
             <PasoIngredientes ficha={ficha} setFicha={setFicha} costeo={costeo} unidades={unidades} insumos={insumos}
               semis={semis.filter((s) => s.id !== ficha.id)} />
@@ -200,9 +202,9 @@ export default function FichaTecnica() {
 
 // ======================= Paso 1: Datos generales (#17) =======================
 
-function PasoDatos({ ficha, setDatos, errores, categorias, unidades }: {
+function PasoDatos({ ficha, setDatos, errores, categorias, unidades, tiposSector }: {
   ficha: Ficha; setDatos: (c: Partial<Ficha['datos']>) => void; errores: Record<string, string>
-  categorias: Categoria[]; unidades: Unidad[]
+  categorias: Categoria[]; unidades: Unidad[]; tiposSector: ProductoTipo[]
 }) {
   const d = ficha.datos
   // Las categorías inactivas no se ofrecen, salvo la que ya tiene el producto
@@ -237,6 +239,16 @@ function PasoDatos({ ficha, setDatos, errores, categorias, unidades }: {
           error={!!errores.unidadId} helperText={errores.unidadId || 'El costo se calcula por esta unidad (por ejemplo, por kg de pulpa).'}
           sx={{ gridColumn: { md: 'span 3' } }}>
           {unidades.map((u) => <MenuItem key={u.id} value={u.id}>{u.nombre} ({u.simbolo})</MenuItem>)}
+        </TextField>
+      )}
+      {d.tipo === 'TERMINADO' && (
+        <TextField select label="Tipo de producto del sector" value={d.productoTipoId ?? ''}
+          onChange={(e) => setDatos({ productoTipoId: e.target.value === '' ? null : Number(e.target.value) })}
+          error={!!errores.productoTipoId}
+          helperText={errores.productoTipoId || 'Opcional. Sirve para comparar tu merma con otras empresas en la Comparativa, sin identificarte.'}
+          sx={{ gridColumn: { md: 'span 6' } }}>
+          <MenuItem value=""><em>Sin elegir</em></MenuItem>
+          {tiposSector.map((t) => <MenuItem key={t.id} value={t.id}>{t.nombre}{t.rubro ? ` · ${t.rubro}` : ''}</MenuItem>)}
         </TextField>
       )}
       <TextField label="Descripción / observaciones" value={d.descripcion ?? ''} onChange={(e) => setDatos({ descripcion: e.target.value })}

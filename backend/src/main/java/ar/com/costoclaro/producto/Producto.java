@@ -74,6 +74,10 @@ public class Producto {
     @Column(name = "gas_m3", nullable = false)
     private BigDecimal gasM3 = BigDecimal.ZERO;
 
+    /** Historias #30 y #31: tipo de producto común al sector (opcional), para comparar mermas entre empresas. */
+    @Column(name = "producto_tipo_id")
+    private Long productoTipoId;
+
     /** Historia #32, criterio 4: unidades por año de la presentación principal que informa la empresa. */
     @Column(name = "volumen_anual")
     private Integer volumenAnual;
@@ -167,6 +171,8 @@ public class Producto {
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public BigDecimal getKwh() { return kwh; }
     public void setKwh(BigDecimal kwh) { this.kwh = kwh; }
+    public Long getProductoTipoId() { return productoTipoId; }
+    public void setProductoTipoId(Long productoTipoId) { this.productoTipoId = productoTipoId; }
     public Integer getVolumenAnual() { return volumenAnual; }
     public void setVolumenAnual(Integer volumenAnual) { this.volumenAnual = volumenAnual; }
     public BigDecimal getGasM3() { return gasM3; }

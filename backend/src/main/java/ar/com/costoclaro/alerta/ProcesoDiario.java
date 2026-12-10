@@ -22,12 +22,15 @@ public class ProcesoDiario {
     private final EmpresaRepositorio empresas;
     private final AlertaServicio alertas;
     private final ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento;
+    private final ar.com.costoclaro.sectorial.SectorialServicio sectorial;
 
     public ProcesoDiario(EmpresaRepositorio empresas, AlertaServicio alertas,
-                         ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento) {
+                         ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento,
+                         ar.com.costoclaro.sectorial.SectorialServicio sectorial) {
         this.empresas = empresas;
         this.alertas = alertas;
         this.asesoramiento = asesoramiento;
+        this.sectorial = sectorial;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -51,5 +54,19 @@ public class ProcesoDiario {
             }
         }
         log.info("Proceso diario de alertas completado para {} empresas", n);
+        guardarIndicadores();
+    }
+
+    /**
+     * Historia #30, criterio 8: guarda los indicadores sectoriales del mes. Corre todos los días (así el mes en curso queda
+     * actualizado) y el último día del mes antes de que cierre, para que el mes terminado quede guardado con sus datos finales.
+     */
+    @Scheduled(cron = "${costoclaro.indicadores.cron:0 50 23 L * *}")
+    public void guardarIndicadores() {
+        try {
+            sectorial.guardarPeriodo();
+        } catch (RuntimeException ex) {
+            log.error("No se pudieron guardar los indicadores sectoriales", ex);
+        }
     }
 }

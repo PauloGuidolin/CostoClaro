@@ -267,7 +267,7 @@ public class DatosDemo implements CommandLineRunner {
 
         // Semielaborado: pulpa de durazno por kg
         var pulpa = productoServicio.crear(empresaId, new DatosGenerales("Pulpa de durazno (kg)", cat.get("Semielaborados"),
-                TipoProducto.SEMIELABORADO, "SEM-PUL-01", d("80"), "kg de pulpa", kg, d("0"), "Pulpa tamizada para mermeladas y salsas."));
+                TipoProducto.SEMIELABORADO, "SEM-PUL-01", d("80"), "kg de pulpa", kg, d("0"), "Pulpa tamizada para mermeladas y salsas.", null));
         productoServicio.guardarIngredientes(empresaId, pulpa.id(), new Ingredientes(List.of(
                 new IngredienteDto(ins.get("Durazno fresco"), null, d("100"), kg),
                 new IngredienteDto(ins.get("Ácido cítrico"), null, d("150"), g))));
@@ -277,7 +277,7 @@ public class DatosDemo implements CommandLineRunner {
                 new EnvaseDto(env.get("Tapa twist-off 70 mm"), d("1")), new EnvaseDto(env.get("Etiqueta autoadhesiva"), d("1")));
 
         var mermelada = productoServicio.crear(empresaId, new DatosGenerales("Mermelada de durazno 454 g", cat.get("Dulces y mermeladas"),
-                TipoProducto.TERMINADO, "MER-DUR-01", d("210"), "frascos de 454 g", null, d("5"), "Mermelada clásica con 60 % de fruta. Cocción en paila abierta."));
+                TipoProducto.TERMINADO, "MER-DUR-01", d("210"), "frascos de 454 g", null, d("5"), "Mermelada clásica con 60 % de fruta. Cocción en paila abierta.", null));
         productoServicio.guardarIngredientes(empresaId, mermelada.id(), new Ingredientes(List.of(
                 new IngredienteDto(ins.get("Durazno fresco"), null, d("60"), kg),
                 new IngredienteDto(ins.get("Azúcar común tipo A"), null, d("40"), kg),
@@ -288,7 +288,7 @@ public class DatosDemo implements CommandLineRunner {
                 List.of(new PresentacionDto(null, "Frasco 454 g", d("1"), frasco))));
 
         var ciruela = productoServicio.crear(empresaId, new DatosGenerales("Mermelada de ciruela 454 g", cat.get("Dulces y mermeladas"),
-                TipoProducto.TERMINADO, "MER-CIR-01", d("200"), "frascos de 454 g", null, d("5"), null));
+                TipoProducto.TERMINADO, "MER-CIR-01", d("200"), "frascos de 454 g", null, d("5"), null, null));
         productoServicio.guardarIngredientes(empresaId, ciruela.id(), new Ingredientes(List.of(
                 new IngredienteDto(ins.get("Ciruela D'Agen"), null, d("55"), kg),
                 new IngredienteDto(ins.get("Azúcar común tipo A"), null, d("40"), kg),
@@ -299,7 +299,7 @@ public class DatosDemo implements CommandLineRunner {
 
         // Usa el semielaborado; se guarda con margen 12 % para que aparezca "Bajo mínimo"
         var salsa = productoServicio.crear(empresaId, new DatosGenerales("Dulce de durazno 500 g", cat.get("Dulces y mermeladas"),
-                TipoProducto.TERMINADO, "DUL-DUR-01", d("120"), "bolsas de 500 g", null, d("3"), null));
+                TipoProducto.TERMINADO, "DUL-DUR-01", d("120"), "bolsas de 500 g", null, d("3"), null, null));
         productoServicio.guardarIngredientes(empresaId, salsa.id(), new Ingredientes(List.of(
                 new IngredienteDto(null, pulpa.id(), d("45"), kg),
                 new IngredienteDto(ins.get("Azúcar común tipo A"), null, d("30"), kg))));
@@ -309,7 +309,7 @@ public class DatosDemo implements CommandLineRunner {
                 List.of(new PresentacionDto(null, "Bolsa doypack 500 g", d("1"), List.of(new EnvaseDto(env.get("Bolsa doypack 500 g"), d("1")))))));
 
         var tomate = productoServicio.crear(empresaId, new DatosGenerales("Tomate triturado 520 g", cat.get("Conservas"),
-                TipoProducto.TERMINADO, "CON-TOM-01", d("300"), "bolsas de 520 g", null, d("4"), null));
+                TipoProducto.TERMINADO, "CON-TOM-01", d("300"), "bolsas de 520 g", null, d("4"), null, null));
         productoServicio.guardarIngredientes(empresaId, tomate.id(), new Ingredientes(List.of(
                 new IngredienteDto(ins.get("Tomate perita"), null, d("170"), kg),
                 new IngredienteDto(ins.get("Sal fina"), null, d("1.5"), kg))));

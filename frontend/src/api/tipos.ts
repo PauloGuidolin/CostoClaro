@@ -210,6 +210,8 @@ export interface DatosGenerales {
   unidadId: number | null
   mermaProceso: number | null
   descripcion: string | null
+  /** Historias #30 y #31: tipo de producto común al sector (opcional). */
+  productoTipoId: number | null
 }
 
 export interface IngredienteFicha { insumoId: number | null; semielaboradoId: number | null; cantidad: number; unidadId: number }
@@ -547,4 +549,35 @@ export interface DetalleIntervencion {
   evolucion: { meses: string[]; series: { nombre: string; valores: (number | null)[] }[]; inicio: number | null; fin: number | null }
   notas: string[]
   editable: boolean
+}
+
+// ---------- Sprint 8: indicadores sectoriales (#30) y comparativa (#31) ----------
+
+export interface ProductoTipo { id: number; nombre: string; rubro: string | null; activo: boolean; productos: number }
+
+export interface Composicion { materiaPrima: number; manoObra: number; energia: number; envase: number; indirectos: number }
+export interface EnergiaRubro { rubro: string; empresas: number; valor: number | null }
+export interface FilaDispersion { tipo: string; empresas: number; promedio: number; minimo: number; maximo: number; oportunidad: 'Alta' | 'Media' | 'Baja' }
+
+export interface IndicadoresSectoriales {
+  rubro: string; periodo: string; periodoTexto: string; minimo: number; suficiente: boolean; empresas: number; productos: number
+  mermaPromedio: number | null; pesoEnergia: number | null; energiaPorKg: number | null; energiaRubros: EnergiaRubro[]
+  composicion: Composicion | null; dispersion: FilaDispersion[]; tiposSinDatos: number; notas: string[]; fechaCalculo: string | null
+}
+export interface FiltrosIndicadores { rubros: string[]; periodos: { valor: string; texto: string }[] }
+
+export type PosicionComparativa = 'MEJOR' | 'PROMEDIO' | 'PEOR' | 'SIN_DATOS'
+export interface FilaComparativa {
+  clave: string; indicador: string; pesos: boolean; mayorEsMejor: boolean; miValor: number | null; promedio: number | null
+  p25: number | null; p75: number | null; empresas: number; posicion: PosicionComparativa; interpretacion: string | null; tema: string
+}
+export interface Comparativa {
+  participa: boolean; rubro: string; empresas: number; minimo: number; suficiente: boolean; periodoTexto: string
+  filas: FilaComparativa[]; productosSinTipo: number; notas: string[]
+}
+
+export interface SolicitudAsistencia {
+  id: number; empresaId: number; empresa: string; rubro: string | null; localidad: string | null; contacto: string
+  email: string | null; telefono: string | null; tema: string; mensaje: string; estado: 'PENDIENTE' | 'ATENDIDA'
+  fecha: string; asesor: string | null; fechaAtencion: string | null
 }

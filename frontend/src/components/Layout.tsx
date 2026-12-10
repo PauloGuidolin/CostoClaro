@@ -21,6 +21,8 @@ import PersonIcon from '@mui/icons-material/PersonOutlined'
 import LogoutIcon from '@mui/icons-material/Logout'
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined'
 import LabelIcon from '@mui/icons-material/LabelOutlined'
+import InboxIcon from '@mui/icons-material/MoveToInboxOutlined'
+import TiposProductoIcon from '@mui/icons-material/WidgetsOutlined'
 import CommentIcon from '@mui/icons-material/CommentOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
@@ -54,7 +56,7 @@ const ITEMS: Item[] = [
   { texto: 'Simulador', ruta: '/app/simulador', icono: <ScienceIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'], disponible: true },
   { texto: 'Alertas', ruta: '/app/alertas', icono: <NotificationsIcon />, roles: E, disponible: true },
   { texto: 'Reportes', ruta: '/app/reportes', icono: <AssessmentIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'], disponible: true },
-  { texto: 'Comparativa', ruta: '/app/comparativa', icono: <CompareIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'] },
+  { texto: 'Comparativa', ruta: '/app/comparativa', icono: <CompareIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'], disponible: true },
   { texto: 'Asesoramiento', ruta: '/app/asesoramiento', icono: <HandshakeIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
   { texto: 'Intervenciones', ruta: '/app/intervenciones', icono: <BuildIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
   { texto: 'Mi empresa', ruta: '/app/empresa', icono: <BusinessIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
@@ -62,10 +64,12 @@ const ITEMS: Item[] = [
   { texto: 'Mis empresas', ruta: '/asesor/empresas', icono: <BusinessIcon />, roles: ['ASESOR'], disponible: true },
   { texto: 'Observaciones', ruta: '/asesor/observaciones', icono: <CommentIcon />, roles: ['ASESOR'], disponible: true },
   { texto: 'Intervenciones', ruta: '/asesor/intervenciones', icono: <BuildIcon />, roles: ['ASESOR'], disponible: true },
-  { texto: 'Indicadores sectoriales', ruta: '/asesor/indicadores', icono: <InsightsIcon />, roles: ['ASESOR'] },
+  { texto: 'Indicadores sectoriales', ruta: '/asesor/indicadores', icono: <InsightsIcon />, roles: ['ASESOR'], disponible: true },
+  { texto: 'Solicitudes', ruta: '/asesor/solicitudes', icono: <InboxIcon />, roles: ['ASESOR'], disponible: true },
   { texto: 'Empresas', ruta: '/admin/empresas', icono: <BusinessIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
   { texto: 'Asesores', ruta: '/admin/asesores', icono: <SupportAgentIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
   { texto: 'Rubros', ruta: '/admin/rubros', icono: <LabelIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
+  { texto: 'Tipos de producto', ruta: '/admin/productos-tipo', icono: <TiposProductoIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
   { texto: 'Unidades de medida', ruta: '/admin/unidades', icono: <StraightenIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
 ]
 
