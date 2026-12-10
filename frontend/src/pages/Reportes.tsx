@@ -38,7 +38,8 @@ const celda = (v: string | number | null, tipo: TipoColumna) => {
 }
 
 /** Historia #27: reportes con filtros, vista previa y exportación a PDF y Excel. */
-export default function Reportes() {
+/** {@code base} permite usar la página como asesor (historia #29): las llamadas van a {@code /asesor/empresas/:id/...}. */
+export default function Reportes({ base = '', sinGastos = false, embebido = false }: { base?: string; sinGastos?: boolean; embebido?: boolean }) {
   const [tipo, setTipo] = useState<TipoReporte>('COSTOS')
   const [desde, setDesde] = useState(restarMeses(mesActual(), 5))
   const [hasta, setHasta] = useState(mesActual())
@@ -55,10 +56,10 @@ export default function Reportes() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    api.get<Categoria[]>('/categorias').then(setCategorias).catch(() => {})
-    api.get<ProductoFila[]>('/productos').then((l) => setProductos(l.filter((p) => p.tipo === 'TERMINADO' && p.estado === 'ACTIVO'))).catch(() => {})
-    api.get<string[]>('/insumos/categorias').then(setCategoriasInsumo).catch(() => {})
-  }, [])
+    api.get<Categoria[]>(`${base}/categorias`).then(setCategorias).catch(() => {})
+    api.get<ProductoFila[]>(`${base}/productos`).then((l) => setProductos(l.filter((p) => p.tipo === 'TERMINADO' && p.estado === 'ACTIVO'))).catch(() => {})
+    api.get<string[]>(`${base}/insumos/categorias`).then(setCategoriasInsumo).catch(() => {})
+  }, [base])
 
   const productosMezcla = useMemo(
     () => productos.filter((p) => p.precioVenta != null && (categoriaId === '' || p.categoriaId === categoriaId)),
@@ -81,7 +82,7 @@ export default function Reportes() {
   useEffect(() => {
     setCargando(true); setError(null)
     const t = setTimeout(() => {
-      api.get<Reporte>(`/reportes/${tipo}?${consulta}`)
+      api.get<Reporte>(`${base}/reportes/${tipo}?${consulta}`)
         .then(setReporte)
         .catch((e: ApiError) => { setError(e.message); setReporte(null) })
         .finally(() => setCargando(false))
@@ -90,17 +91,17 @@ export default function Reportes() {
   }, [tipo, consulta])
 
   const descargar = (formato: 'pdf' | 'excel') =>
-    api.descargar(`/reportes/${tipo}/${formato}?${consulta}`, `reporte-${tipo.toLowerCase()}.${formato === 'excel' ? 'xlsx' : 'pdf'}`)
+    api.descargar(`${base}/reportes/${tipo}/${formato}?${consulta}`, `reporte-${tipo.toLowerCase()}.${formato === 'excel' ? 'xlsx' : 'pdf'}`)
       .catch((e: ApiError) => setError(e.message))
 
   const sumaMezcla = Object.values(mezcla).reduce((a, v) => a + (Number(v.replace(',', '.')) || 0), 0)
 
   return (
     <>
-      <Titulo titulo="Reportes" subtitulo="Elegí un reporte, ajustá los filtros y descargalo en PDF o Excel" />
+      {!embebido && <Titulo titulo="Reportes" subtitulo="Elegí un reporte, ajustá los filtros y descargalo en PDF o Excel" />}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: 1.5, mb: 2.5 }}>
-        {REPORTES.map((r) => (
+        {REPORTES.filter((r) => !sinGastos || (r.tipo !== 'GASTOS' && r.tipo !== 'EQUILIBRIO')).map((r) => (
           <Card key={r.tipo} variant="outlined"
             sx={{ borderColor: tipo === r.tipo ? 'primary.main' : 'divider', borderWidth: tipo === r.tipo ? 2 : 1 }}>
             <CardActionArea onClick={() => setTipo(r.tipo)} sx={{ height: '100%' }}>

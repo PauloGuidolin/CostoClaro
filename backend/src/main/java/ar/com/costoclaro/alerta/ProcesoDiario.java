@@ -21,10 +21,13 @@ public class ProcesoDiario {
 
     private final EmpresaRepositorio empresas;
     private final AlertaServicio alertas;
+    private final ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento;
 
-    public ProcesoDiario(EmpresaRepositorio empresas, AlertaServicio alertas) {
+    public ProcesoDiario(EmpresaRepositorio empresas, AlertaServicio alertas,
+                         ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento) {
         this.empresas = empresas;
         this.alertas = alertas;
+        this.asesoramiento = asesoramiento;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -34,6 +37,7 @@ public class ProcesoDiario {
 
     @Scheduled(cron = "${costoclaro.proceso-diario.cron:0 0 6 * * *}")
     public void ejecutar() {
+        asesoramiento.vencerAccesos(); // historia #28, criterio 5
         int n = 0;
         for (Empresa e : empresas.findAll()) {
             try {

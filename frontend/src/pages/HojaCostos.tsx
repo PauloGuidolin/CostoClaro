@@ -19,12 +19,17 @@ const COLORES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']
 interface Componente { nombre: string; porLote: number | null; porUnidad: number }
 
 /** Historia #21: hoja de costos con indicadores, composición, desglose y exportación a PDF. */
-export default function HojaCostos() {
+/**
+ * {@code base} permite reutilizar la página en modo solo lectura para el asesor del INTI (historia #29): las llamadas van a
+ * {@code /asesor/empresas/:id/...} y se ocultan las acciones de la empresa.
+ */
+export default function HojaCostos({ base = '', volver = '/app/productos' }: { base?: string; volver?: string }) {
   const { id } = useParams()
+  const soloLectura = base !== ''
   const navegar = useNavigate()
   const ubicacion = useLocation()
   const { usuario } = useAuth()
-  const puedeEditar = usuario?.rol === 'ADMIN_EMPRESA' || usuario?.rol === 'ENCARGADO_PRODUCCION'
+  const puedeEditar = !soloLectura && (usuario?.rol === 'ADMIN_EMPRESA' || usuario?.rol === 'ENCARGADO_PRODUCCION')
   const [hoja, setHoja] = useState<Hoja | null>(null)
   const [presentacionId, setPresentacionId] = useState<number | null>(null)
   const [verIngredientes, setVerIngredientes] = useState(false)
@@ -32,11 +37,11 @@ export default function HojaCostos() {
   const [aviso, setAviso] = useState<string | null>((ubicacion.state as { aviso?: string } | null)?.aviso ?? null)
 
   useEffect(() => {
-    api.get<Hoja>(`/productos/${id}/hoja`).then((h) => {
+    api.get<Hoja>(`${base}/productos/${id}/hoja`).then((h) => {
       setHoja(h)
       setPresentacionId(h.costeo.presentaciones[0]?.id ?? null)
     }).catch((e: ApiError) => setError(e.message))
-  }, [id])
+  }, [id, base])
 
   if (error) return <Alert severity="error">{error}</Alert>
   if (!hoja) return null
@@ -47,7 +52,7 @@ export default function HojaCostos() {
 
   const descargarPdf = () => {
     const nombre = `hoja-de-costos-${hoja.nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`
-    api.descargar(`/productos/${hoja.id}/hoja/pdf${p?.id ? `?presentacionId=${p.id}` : ''}`, nombre)
+    api.descargar(`${base}/productos/${hoja.id}/hoja/pdf${p?.id ? `?presentacionId=${p.id}` : ''}`, nombre)
       .catch((e: ApiError) => setError(e.message))
   }
 
@@ -57,9 +62,9 @@ export default function HojaCostos() {
         subtitulo={`Hoja de costos · ${hoja.categoria}${hoja.codigo ? ` · ${hoja.codigo}` : ''}${hoja.fechaCalculo ? ` · Costos al ${fecha(hoja.fechaCalculo)}` : ''}`}
         acciones={
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <Button onClick={() => navegar('/app/productos')}>Volver</Button>
+            <Button onClick={() => navegar(volver)}>Volver</Button>
             {calculado && <Button variant="outlined" startIcon={<PdfIcon />} onClick={descargarPdf}>Descargar PDF</Button>}
-            {!semi && calculado && hoja.estado === 'ACTIVO' && (
+            {!soloLectura && !semi && calculado && hoja.estado === 'ACTIVO' && (
               <Button variant="outlined" onClick={() => navegar(`/app/productos/${hoja.id}/precio`)}>Formación de precio</Button>
             )}
             {puedeEditar && <Button variant="contained" onClick={() => navegar(`/app/productos/${hoja.id}/editar`)}>Editar ficha técnica</Button>}
@@ -179,6 +184,12 @@ export default function HojaCostos() {
                     <TableCell align="right">{pesos(m.costo)}</TableCell>
                   </TableRow>
                 ))}
+                {!c.manoObra.length && c.manoObraTotal != null && c.manoObraTotal > 0 && (
+                  <TableRow>
+                    <TableCell colSpan={2}>Mano de obra (la empresa no compartió el detalle por puesto)</TableCell>
+                    <TableCell align="right">{pesos(c.manoObraTotal)}</TableCell>
+                  </TableRow>
+                )}
                 <TableRow><TableCell colSpan={2}>Energía (electricidad y gas)</TableCell><TableCell align="right">{pesos(c.energia)}</TableCell></TableRow>
               </TableBody>
             </Table>
@@ -193,7 +204,7 @@ export default function HojaCostos() {
               <Linea texto="Merma del proceso" valor={`${numero(hoja.mermaProceso)} %`} />
               <Linea texto="Unidades útiles" valor={numero(c.unidadesUtiles)} />
               <Linea texto="Costo directo del lote" valor={`$ ${pesos(c.costoDirectoLote)}`} />
-              <Linea texto="Gastos indirectos por hora de MO" valor={`$ ${pesos(c.tasaIndirectos)}`} />
+              <Linea texto="Gastos indirectos por hora de MO" valor={c.tasaIndirectos == null ? 'No compartido' : `$ ${pesos(c.tasaIndirectos)}`} />
             </CardContent>
           </Card>
           {!semi && p && (

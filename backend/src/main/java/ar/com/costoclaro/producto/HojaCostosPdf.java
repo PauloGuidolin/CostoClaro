@@ -18,7 +18,7 @@ import ar.com.costoclaro.producto.ProductoDtos.LineaIngrediente;
 import ar.com.costoclaro.producto.ProductoDtos.LineaManoObra;
 
 /** Historia #21, criterio 6: hoja de costos en PDF con el logo de la empresa y la fecha. */
-final class HojaCostosPdf {
+public final class HojaCostosPdf {
 
     private HojaCostosPdf() {
     }
@@ -27,7 +27,7 @@ final class HojaCostosPdf {
     record Componente(String nombre, BigDecimal porLote, BigDecimal porUnidad) {
     }
 
-    static byte[] generar(HojaCostos h, Long presentacionId, Membrete membrete) {
+    public static byte[] generar(HojaCostos h, Long presentacionId, Membrete membrete) {
         Costeo c = h.costeo();
         CosteoPresentacion p = c.presentaciones().stream().filter(x -> x.id() != null && x.id().equals(presentacionId)).findFirst()
                 .orElse(c.presentaciones().isEmpty() ? null : c.presentaciones().get(0));

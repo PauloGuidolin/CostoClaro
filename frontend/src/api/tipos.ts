@@ -485,3 +485,34 @@ export interface Reporte {
   filasTotal: number[]
   notas: string[]
 }
+
+// ---------- Sprint 8: asesoramiento (#28, #29) ----------
+
+export interface AsesorOpcion { id: number; nombre: string; organismo: string | null; especialidad: string | null }
+
+export type EstadoAcceso = 'ACTIVO' | 'REVOCADO' | 'VENCIDO'
+
+export interface AccesoAsesor {
+  id: number; asesorId: number; asesor: string; organismo: string | null; alcance: string; categoriaId: number | null
+  vigencia: string; incluyeGastos: boolean; estado: EstadoAcceso; fechaAlta: string
+}
+
+export type TemaObservacion = 'COSTOS' | 'PROCESO' | 'ENERGIA' | 'CALIDAD' | 'OTRO'
+
+export interface Observacion {
+  id: number; empresaId: number; empresa: string; asesor: string; organismo: string | null
+  productoId: number | null; producto: string | null; tema: TemaObservacion; temaDescripcion: string; texto: string
+  estado: 'ABIERTA' | 'ATENDIDA'; fecha: string; fechaAtencion: string | null
+}
+
+export interface EmpresaAsesorada {
+  empresaId: number; razonSocial: string; rubro: string; localidad: string | null; productos: number; bajoMinimo: number
+  margenPromedio: number | null; vigencia: string; alcance: string; incluyeGastos: boolean; observacionesAbiertas: number
+}
+
+export interface MisEmpresas { empresas: number; bajoMinimo: number; observacionesAbiertas: number; lista: EmpresaAsesorada[] }
+
+export interface AccesoEmpresa {
+  empresaId: number; razonSocial: string; rubro: string; alcance: string; categoriaId: number | null
+  vigencia: string; incluyeGastos: boolean
+}

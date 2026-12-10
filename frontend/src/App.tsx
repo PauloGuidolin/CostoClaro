@@ -1,9 +1,13 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 import type { Rol } from './api/tipos'
 import Protegida from './auth/Protegida'
 import Layout from './components/Layout'
 import Ingresar from './pages/Ingresar'
 import ActualizarPrecios from './pages/ActualizarPrecios'
+import Asesoramiento from './pages/Asesoramiento'
+import EmpresaAsesorada from './pages/EmpresaAsesorada'
+import MisEmpresas from './pages/MisEmpresas'
+import ObservacionesAsesor from './pages/ObservacionesAsesor'
 import AdminAsesores from './pages/AdminAsesores'
 import AdminEmpresas from './pages/AdminEmpresas'
 import AdminRubros from './pages/AdminRubros'
@@ -35,7 +39,6 @@ const EMPRESA: Rol[] = ['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION', 'RESPONSABLE_CO
 // Secciones planificadas (ver punto 11 de la propuesta) que todavía muestran "Próximamente".
 const PENDIENTES: [string, string, string][] = [
   ['comparativa', 'Comparativa con tu rubro', 'Sprint 8'],
-  ['asesoramiento', 'Asesoramiento INTI', 'Sprint 8'],
 ]
 
 export default function App() {
@@ -65,11 +68,15 @@ export default function App() {
         <Route path="/app/precios" element={<Protegida roles={EMPRESA}><ListaPrecios /></Protegida>} />
         <Route path="/app/simulador" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Simulador /></Protegida>} />
         <Route path="/app/reportes" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Reportes /></Protegida>} />
+        <Route path="/app/asesoramiento" element={<Protegida roles={['ADMIN_EMPRESA']}><Asesoramiento /></Protegida>} />
         <Route path="/app/alertas" element={<Protegida roles={EMPRESA}><Alertas /></Protegida>} />
         {PENDIENTES.map(([ruta, titulo, sprint]) => (
           <Route key={ruta} path={`/app/${ruta}`} element={<Protegida roles={EMPRESA}><Proximamente titulo={titulo} sprint={sprint} /></Protegida>} />
         ))}
-        <Route path="/asesor/empresas" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Mis empresas" sprint="Sprint 8" /></Protegida>} />
+        <Route path="/asesor/empresas" element={<Protegida roles={['ASESOR']}><MisEmpresas /></Protegida>} />
+        <Route path="/asesor/empresas/:empresaId" element={<Protegida roles={['ASESOR']}><EmpresaAsesorada /></Protegida>} />
+        <Route path="/asesor/empresas/:empresaId/productos/:id" element={<Protegida roles={['ASESOR']}><HojaAsesor /></Protegida>} />
+        <Route path="/asesor/observaciones" element={<Protegida roles={['ASESOR']}><ObservacionesAsesor /></Protegida>} />
         <Route path="/asesor/indicadores" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Indicadores sectoriales" sprint="Sprint 8" /></Protegida>} />
         <Route path="/admin/empresas" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminEmpresas /></Protegida>} />
         <Route path="/admin/asesores" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminAsesores /></Protegida>} />
@@ -82,4 +89,10 @@ export default function App() {
       <Route path="*" element={<Mensaje titulo="Página no encontrada" texto="La dirección que ingresaste no existe." />} />
     </Routes>
   )
+}
+
+/** Hoja de costos en modo solo lectura para el asesor (historia #29). */
+function HojaAsesor() {
+  const { empresaId } = useParams()
+  return <HojaCostos base={`/asesor/empresas/${empresaId}`} volver={`/asesor/empresas/${empresaId}`} />
 }

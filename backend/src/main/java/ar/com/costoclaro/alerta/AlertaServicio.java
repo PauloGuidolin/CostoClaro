@@ -140,6 +140,13 @@ public class AlertaServicio {
 
     // ---------- Margen promedio (panel, historia #24) ----------
 
+    /** Historia #29, criterio 4: alerta de tipo "Asesoramiento" cuando un asesor deja una observación. */
+    @Transactional
+    public void avisarAsesoramiento(Long empresaId, Long observacionId, String mensaje, Long productoId) {
+        alertas.save(new Alerta(empresaId, TipoAlerta.ASESORAMIENTO, "OBSERVACION:" + observacionId, mensaje, productoId, null,
+                "/app/asesoramiento"));
+    }
+
     /** Promedio del margen real de la presentación principal de cada producto terminado activo con precio. */
     @Transactional(readOnly = true)
     public BigDecimal margenPromedio(Long empresaId) {

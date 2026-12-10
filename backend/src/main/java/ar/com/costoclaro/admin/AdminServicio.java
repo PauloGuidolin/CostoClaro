@@ -30,8 +30,11 @@ public class AdminServicio {
     private final UsuarioRepositorio usuarios;
     private final RubroRepositorio rubros;
     private final PasswordEncoder encoder;
+    private final ar.com.costoclaro.asesoramiento.AccesoAsesorRepositorio accesos;
 
-    public AdminServicio(EmpresaRepositorio empresas, UsuarioRepositorio usuarios, RubroRepositorio rubros, PasswordEncoder encoder) {
+    public AdminServicio(EmpresaRepositorio empresas, UsuarioRepositorio usuarios, RubroRepositorio rubros, PasswordEncoder encoder,
+                         ar.com.costoclaro.asesoramiento.AccesoAsesorRepositorio accesos) {
+        this.accesos = accesos;
         this.empresas = empresas;
         this.usuarios = usuarios;
         this.rubros = rubros;
@@ -108,13 +111,14 @@ public class AdminServicio {
     }
 
     /**
-     * Criterio 5: un asesor dado de baja no puede iniciar sesión y la sesión abierta se corta en la próxima acción.
-     * TODO (Sprint 8): revocar también sus accesos a empresas (historia #28).
+     * Criterio 5: un asesor dado de baja no puede iniciar sesión, la sesión abierta se corta en la próxima acción y se
+     * revocan sus accesos a empresas (al reactivarlo, cada empresa tiene que volver a compartirle el acceso).
      */
     @Transactional
     public AsesorDto cambiarEstadoAsesor(Long id, boolean activo) {
         Usuario u = buscarAsesor(id);
         u.setActivo(activo);
+        if (!activo) accesos.revocarDelAsesor(id, java.time.LocalDateTime.now());
         return asesor(u);
     }
 

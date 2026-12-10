@@ -103,7 +103,7 @@ public class PrecioControlador {
         return "lista-de-precios-" + tipo.name().toLowerCase();
     }
 
-    static ResponseEntity<byte[]> archivo(byte[] datos, String nombre, String tipo) {
+    public static ResponseEntity<byte[]> archivo(byte[] datos, String nombre, String tipo) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(nombre).build().toString())
                 .contentType(MediaType.parseMediaType(tipo))
