@@ -1,0 +1,17 @@
+# Backend (Java / Maven)
+backend/target/
+backend/application-local.yml
+*.class
+*.log
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# Editores y sistema
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+.env
+.env.*

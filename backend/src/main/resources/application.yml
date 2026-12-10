@@ -1,0 +1,40 @@
+# Configuración principal de CostoClaro API.
+# Los datos sensibles (contraseña de MySQL, clave JWT) se leen de variables de entorno
+# o del archivo backend/application-local.yml (no se sube a GitHub).
+spring:
+  application:
+    name: costoclaro-api
+  config:
+    import: optional:file:./application-local.yml
+  profiles:
+    active: ${PERFIL:dev}
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:costoclaro}?createDatabaseIfNotExist=true&serverTimezone=America/Argentina/Buenos_Aires&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # el esquema lo maneja Flyway (src/main/resources/db/migration)
+    properties:
+      hibernate:
+        jdbc.time_zone: America/Argentina/Buenos_Aires
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: America/Argentina/Buenos_Aires
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+costoclaro:
+  jwt:
+    # En producción definir JWT_SECRET con al menos 32 caracteres.
+    secreto: ${JWT_SECRET:clave-de-desarrollo-costoclaro-cambiar-en-produccion-2026}
+    horas-sesion: 8
+    dias-recordarme: 7
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:5173}

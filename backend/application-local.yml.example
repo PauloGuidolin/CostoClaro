@@ -1,0 +1,6 @@
+# Copiá este archivo como "application-local.yml" (en esta misma carpeta backend/)
+# y poné tus datos. Ese archivo está en .gitignore y no se sube a GitHub.
+spring:
+  datasource:
+    username: root
+    password: TU_CONTRASEÑA_DE_MYSQL

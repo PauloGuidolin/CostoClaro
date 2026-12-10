@@ -1,0 +1,85 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import type { Rol } from './api/tipos'
+import Protegida from './auth/Protegida'
+import Layout from './components/Layout'
+import Ingresar from './pages/Ingresar'
+import ActualizarPrecios from './pages/ActualizarPrecios'
+import AdminAsesores from './pages/AdminAsesores'
+import AdminEmpresas from './pages/AdminEmpresas'
+import AdminRubros from './pages/AdminRubros'
+import Alertas from './pages/Alertas'
+import Categorias from './pages/Categorias'
+import Envases from './pages/Envases'
+import FichaTecnica from './pages/FichaTecnica'
+import FormacionPrecio from './pages/FormacionPrecio'
+import HojaCostos from './pages/HojaCostos'
+import GastosFijos from './pages/GastosFijos'
+import Inicio from './pages/Inicio'
+import Insumos from './pages/Insumos'
+import ListaPrecios from './pages/ListaPrecios'
+import Mensaje from './pages/Mensaje'
+import ManoObra from './pages/ManoObra'
+import MiEmpresa from './pages/MiEmpresa'
+import Panel from './pages/Panel'
+import Perfil from './pages/Perfil'
+import Productos from './pages/Productos'
+import Proximamente from './pages/Proximamente'
+import Registro from './pages/Registro'
+import Reportes from './pages/Reportes'
+import Simulador from './pages/Simulador'
+import Unidades from './pages/Unidades'
+import Usuarios from './pages/Usuarios'
+
+const EMPRESA: Rol[] = ['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION', 'RESPONSABLE_COMERCIAL']
+
+// Secciones planificadas (ver punto 11 de la propuesta) que todavía muestran "Próximamente".
+const PENDIENTES: [string, string, string][] = [
+  ['comparativa', 'Comparativa con tu rubro', 'Sprint 8'],
+  ['asesoramiento', 'Asesoramiento INTI', 'Sprint 8'],
+]
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Inicio />} />
+      <Route path="/ingresar" element={<Ingresar />} />
+      <Route path="/registro" element={<Registro />} />
+
+      <Route element={<Protegida><Layout /></Protegida>}>
+        <Route path="/perfil" element={<Perfil />} />
+        <Route path="/app/panel" element={<Protegida roles={EMPRESA}><Panel /></Protegida>} />
+        <Route path="/app/empresa" element={<Protegida roles={['ADMIN_EMPRESA']}><MiEmpresa /></Protegida>} />
+        <Route path="/app/usuarios" element={<Protegida roles={['ADMIN_EMPRESA']}><Usuarios /></Protegida>} />
+        <Route path="/app/insumos" element={<Protegida roles={EMPRESA}><Insumos /></Protegida>} />
+        <Route path="/app/envases" element={<Protegida roles={EMPRESA}><Envases /></Protegida>} />
+        <Route path="/app/insumos/actualizar" element={<Protegida roles={['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION']}><ActualizarPrecios /></Protegida>} />
+        <Route path="/app/envases/actualizar" element={<Protegida roles={['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION']}><ActualizarPrecios key="envases" tipo="envases" /></Protegida>} />
+        <Route path="/app/mano-de-obra" element={<Protegida roles={['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION']}><ManoObra /></Protegida>} />
+        <Route path="/app/gastos" element={<Protegida roles={['ADMIN_EMPRESA']}><GastosFijos /></Protegida>} />
+        <Route path="/app/categorias" element={<Protegida roles={EMPRESA}><Categorias /></Protegida>} />
+        <Route path="/app/productos" element={<Protegida roles={EMPRESA}><Productos /></Protegida>} />
+        <Route path="/app/productos/nuevo" element={<Protegida roles={['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION']}><FichaTecnica /></Protegida>} />
+        <Route path="/app/productos/:id/editar" element={<Protegida roles={['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION']}><FichaTecnica /></Protegida>} />
+        <Route path="/app/productos/:id" element={<Protegida roles={EMPRESA}><HojaCostos /></Protegida>} />
+        <Route path="/app/productos/:id/precio" element={<Protegida roles={EMPRESA}><FormacionPrecio /></Protegida>} />
+        <Route path="/app/precios" element={<Protegida roles={EMPRESA}><ListaPrecios /></Protegida>} />
+        <Route path="/app/simulador" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Simulador /></Protegida>} />
+        <Route path="/app/reportes" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Reportes /></Protegida>} />
+        <Route path="/app/alertas" element={<Protegida roles={EMPRESA}><Alertas /></Protegida>} />
+        {PENDIENTES.map(([ruta, titulo, sprint]) => (
+          <Route key={ruta} path={`/app/${ruta}`} element={<Protegida roles={EMPRESA}><Proximamente titulo={titulo} sprint={sprint} /></Protegida>} />
+        ))}
+        <Route path="/asesor/empresas" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Mis empresas" sprint="Sprint 8" /></Protegida>} />
+        <Route path="/asesor/indicadores" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Indicadores sectoriales" sprint="Sprint 8" /></Protegida>} />
+        <Route path="/admin/empresas" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminEmpresas /></Protegida>} />
+        <Route path="/admin/asesores" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminAsesores /></Protegida>} />
+        <Route path="/admin/rubros" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminRubros /></Protegida>} />
+        <Route path="/admin/unidades" element={<Protegida roles={['ADMIN_SISTEMA']}><Unidades /></Protegida>} />
+      </Route>
+
+      <Route path="/sin-permiso" element={<Mensaje titulo="No tenés permiso para ver esta sección" texto="Si creés que es un error, consultá con el administrador de tu empresa." />} />
+      <Route path="/app" element={<Navigate to="/app/panel" replace />} />
+      <Route path="*" element={<Mensaje titulo="Página no encontrada" texto="La dirección que ingresaste no existe." />} />
+    </Routes>
+  )
+}

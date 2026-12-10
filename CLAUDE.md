@@ -1,0 +1,101 @@
+# CLAUDE.md — Contexto del proyecto CostoClaro
+
+Instrucciones para Claude Code al trabajar en este repositorio. Leé esto antes de programar.
+
+## Qué es
+CostoClaro es la Práctica Profesional final de Paulo Guidolin (Tecnicatura Universitaria en Programación, UTN FRM).
+Sistema web **multiempresa** de costeo de productos alimenticios para pymes de Mendoza, con un módulo para asesores
+técnicos del **INTI Mendoza** (tutora: Patricia Lucero, bromatóloga del INTI).
+El proyecto es de Paulo (propiedad del autor; ver LICENSE). El repo es público pero con todos los derechos reservados.
+
+La especificación completa está en `docs/CostoClaro - Propuesta de Proyecto.pdf`: 34 historias de usuario con
+criterios de aceptación y maquetas. **Cada funcionalidad nueva debe respetar esos criterios.**
+
+## Idioma y estilo
+- Todo en **español rioplatense**: nombres de clases, métodos, variables, mensajes al usuario, comentarios y commits
+  (ej. `EmpresaServicio`, `calcularCosto`, "Tu sesión expiró. Ingresá nuevamente.").
+- El usuario no es experto: explicá en pocas palabras qué hiciste y cómo probarlo.
+
+## Stack
+- `backend/`: Java 17 (target), Spring Boot 3.4.5, Spring Security + JWT (jjwt 0.12), Spring Data JPA, Flyway, MySQL 8.
+  Sin Lombok (getters/setters explícitos; DTOs como `record` agrupados en clases `XxxDtos`).
+- `frontend/`: React 19 + TypeScript + Vite + Material UI (v9; usar `slotProps`, no APIs deprecadas; sin Grid legacy,
+  layouts con `Box` + CSS grid). React Router 7. Cliente HTTP propio en `src/api/cliente.ts`.
+
+## Convenciones del backend
+- Paquetes por módulo: `ar.com.costoclaro.<modulo>` con `Entidad`, `EntidadRepositorio`, `EntidadServicio`,
+  `EntidadControlador`, `EntidadDtos`.
+- **Aislamiento multiempresa obligatorio**: toda consulta de datos de negocio se filtra por `SesionActual.empresaId()`.
+  Nunca confiar en un `empresaId` que venga del cliente.
+- Permisos con `@PreAuthorize("hasRole('...')")` según la tabla de accesos (punto 5 de la propuesta).
+  Roles: `ADMIN_EMPRESA`, `ENCARGADO_PRODUCCION`, `RESPONSABLE_COMERCIAL`, `ASESOR`, `ADMIN_SISTEMA`.
+- Errores de negocio con `ApiException` (los convierte `ManejadorErrores` en JSON `{estado, mensaje, campos}`).
+- Importes con `BigDecimal` (nunca double). Porcentajes guardados como 0–100.
+- Esquema de base de datos **solo con migraciones Flyway** (`src/main/resources/db/migration/V{n}__descripcion.sql`).
+  `ddl-auto: none`. Nunca editar una migración ya aplicada: crear una nueva.
+- Servicios con `@Transactional`; mapear a DTO dentro de la transacción (`open-in-view` está desactivado).
+- Historial de precios: nunca sobrescribir un precio, insertar un registro nuevo con fecha.
+
+## Motor de costeo
+`costeo/CalculadoraCostos.java` implementa las fórmulas del punto 2.2 de la propuesta y está cubierto por
+`CalculadoraCostosTest` con el ejemplo de la Mermelada de durazno 454 g (costo unitario $ 1.427,51; precio $ 2.196,17
+con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
+
+## Cómo correr
+- Backend: `cd backend && mvn spring-boot:run` (perfil `dev` carga usuarios demo, contraseña `Demo1234`).
+  Credenciales de MySQL en `backend/application-local.yml` (no versionado; copiar del `.example`).
+- Tests: `cd backend && mvn test`
+- Frontend: `cd frontend && npm install && npm run dev` → http://localhost:5173 (proxy `/api` → 8080).
+- Antes de commitear: `mvn test` en backend y `npm run build` en frontend deben pasar.
+
+## Plan de sprints (punto 11 de la propuesta)
+- ✅ Sprint 0–1: estructura, auth JWT (registro, login con bloqueo por intentos, roles), Mi empresa + parámetros,
+  usuarios de la empresa, perfil, motor de costeo con tests.
+- ✅ Sprint 2: unidades de medida (#34, `unidad/`), insumos (#8, #9), historial de precios (#10) y envases (#12)
+  (`insumo/`, tabla `insumo` con tipo INSUMO/ENVASE + `precio_insumo`). Exportación Excel con Apache POI
+  (`comun/ExportadorExcel`). Sus TODO (recálculo de productos al cambiar un precio y bloqueo
+  de la baja de insumos/envases usados en recetas) se resolvieron en el Sprint 4.
+- ✅ Sprint 3: actualización masiva (#11, en `insumo/`), mano de obra (#13, `manoobra/`), gastos fijos (#14, `gasto/`),
+  categorías (#15, `categoria/`). `CalculadoraCostos` suma `costoHora` y `tasaIndirectos`. `ApiException.campos(...)`
+  devuelve errores por campo. Sus TODO (impacto en productos de la actualización masiva,
+  recálculos al cambiar puestos/gastos, cantidad de productos por categoría y bloqueos de baja en uso) se resolvieron en el Sprint 4.
+- ✅ Sprint 4: productos (#16) y ficha técnica en 4 pasos (#17–#20) en `producto/` (migración V4: `producto`,
+  `ingrediente_receta`, `mano_obra_receta`, `presentacion`, `envase_presentacion`). `CosteoServicio` es el único que
+  calcula costos (vista previa `POST /api/productos/costear` y `recalcularEmpresa`, que se dispara al cambiar precios,
+  puestos, gastos fijos y parámetros). Los recálculos automáticos nunca cambian el precio de venta, así baja el margen real. Bajas bloqueadas si el insumo/envase/puesto/semielaborado está en uso.
+  Hoja de costos inicial en `/app/productos/:id` (se completa en el Sprint 5).
+- ✅ Sprint 5: hoja de costos (#21) con composición, desglose por lote/unidad e insumos desactualizados; formación de
+  precio (#22, `producto/PrecioServicio`, `/api/precios/productos/{id}`) con margen, descuento mayorista y redondeo hacia
+  arriba (`CalculadoraCostos.Redondeo`); historial en `precio_producto` (migración V5); lista de precios (#23,
+  `/api/precios/lista`) con Excel y PDF. PDF con OpenPDF (`comun/DocumentoPdf`) y membrete de la empresa
+  (`comun/Membrete`, logo en `empresa.logo`, se sube desde Mi empresa). Desde ahora el precio de venta solo lo cambia
+  "Formación de precio": la ficha técnica registra un precio inicial (el sugerido) cuando la presentación no tiene uno.
+- ✅ Sprint 6 (migración V6): alertas (#26, `alerta/`) de margen y de precio desactualizado; se generan y se resuelven solas
+  tras cada `CosteoServicio.recalcularEmpresa(empresaId, causa)`, al fijar un precio y en `ProcesoDiario` (todos los días
+  a las 6 y al iniciar; `@EnableScheduling`). Campana con contador en la barra superior. Panel (#24, `panel/`) con
+  indicadores que llevan a páginas filtradas (`?estado=BAJO_MINIMO`, `?estado=DESACTUALIZADO`, `?buscar=`), margen por
+  producto, mayores aumentos de 30 días y guía de primeros pasos; la variación del margen usa `margen_mensual`.
+  Simulador (#25, `simulador/`) sobre el mismo motor con `CosteoServicio.Supuestos` y `simular(...)` (no guarda nada),
+  escenarios guardados como JSON y exportación a Excel. Pendiente: el resumen diario por email de alertas (criterio 7)
+  y las alertas de asesoramiento (el tipo `ASESORAMIENTO` ya existe; se generan en el Sprint 8).
+- ✅ Sprint 7 (migración V7): reportes (#27, `reporte/`): los 6 reportes (costos, rentabilidad, evolución de costos,
+  punto de equilibrio con mezcla de ventas, variación de precios de insumos y gastos fijos) comparten el DTO genérico
+  `ReporteDtos.Reporte` (indicadores + gráfico + columnas tipadas + filas + notas), así la vista previa, el PDF y el Excel se
+  arman igual. La evolución reconstruye cada mes con `CosteoServicio.simular` y los precios históricos (no guarda nada).
+  Administración del sistema (#33, `admin/`, `/api/admin/**`, solo `ADMIN_SISTEMA`): resumen, empresas (sin costos) con
+  suspender/reactivar, asesores (con `usuario.especialidad` y contraseña inicial) y rubros en la tabla `rubro`
+  (reemplaza la lista fija de `Catalogos`). `JwtFiltro` verifica en cada pedido que el usuario siga activo y su empresa no
+  esté suspendida, así la suspensión corta la sesión en el momento. Las unidades de medida (#34) ya estaban desde el Sprint 2.
+- ⏭️ **Sprint 8 (siguiente)**: asesoramiento (#28, #29), indicadores sectoriales (#30), comparativa (#31), intervenciones (#32).
+  Al dar de baja un asesor, revocar también sus accesos a empresas (TODO en `AdminServicio.cambiarEstadoAsesor`).
+- Sprint 9: pruebas integrales, despliegue con Docker, manual de usuario.
+
+En el frontend, las secciones pendientes muestran `Proximamente` (ver `PENDIENTES` en `src/App.tsx`); al implementar
+una, reemplazar su ruta por la página real y marcar `disponible: true` en el menú (`src/components/Layout.tsx`).
+
+## Pendientes conocidos
+- Recuperación de contraseña por email (historia #3, criterios 6–7): requiere configurar envío de emails.
+- Alta de usuarios y de asesores: hoy se define una contraseña inicial; la propuesta prevé un email de invitación.
+- Auditoría de cambios de parámetros (TODO en `EmpresaServicio`).
+- Historial en GitHub: la carpeta todavía no es un repositorio git (la facultad pide un commit por cada etapa).
+- Resumen diario de alertas por email (historia #26, criterio 7): requiere configurar envío de emails, igual que #3.
