@@ -50,6 +50,7 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
 - Repositorio: https://github.com/PauloGuidolin/CostoClaro (rama `main`). La facultad pide historial: **un commit por cada
   etapa terminada** (historia, pantalla o corrección), con mensaje en español que diga qué se hizo, y push a `origin`.
   Los Sprints 0–7 se subieron juntos el 09/12/2026 (un commit por sprint); desde el Sprint 8 se commitea paso a paso.
+  **Los commits van solo a nombre de Paulo: no agregar `Co-Authored-By` ni otras líneas de firma de Claude** (pedido del autor).
 
 ## Plan de sprints (punto 11 de la propuesta)
 - ✅ Sprint 0–1: estructura, auth JWT (registro, login con bloqueo por intentos, roles), Mi empresa + parámetros,
