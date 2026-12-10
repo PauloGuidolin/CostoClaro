@@ -296,6 +296,7 @@ export interface HojaCostos {
   costeo: Costeo
   insumosDesactualizados: string[]
   diasDesactualizado: number
+  volumenAnual: number | null
 }
 
 // ---------- Formación de precio y lista de precios (Sprint 5, historias #22 y #23) ----------
@@ -515,4 +516,35 @@ export interface MisEmpresas { empresas: number; bajoMinimo: number; observacion
 export interface AccesoEmpresa {
   empresaId: number; razonSocial: string; rubro: string; alcance: string; categoriaId: number | null
   vigencia: string; incluyeGastos: boolean
+}
+
+// ---------- Sprint 8: intervenciones (#32) ----------
+
+export type TipoIntervencion = 'PROCESO' | 'ENERGIA' | 'COSTOS' | 'CALIDAD' | 'OTRO'
+export type EstadoIntervencion = 'PLANIFICADA' | 'EN_CURSO' | 'FINALIZADA'
+
+export interface IntervencionFila {
+  id: number; empresaId: number; empresa: string; asesor: string; titulo: string; tipo: TipoIntervencion
+  tipoDescripcion: string; fechaInicio: string; fechaFin: string; estado: EstadoIntervencion; productos: string[]
+}
+
+export interface ProductoImpacto {
+  productoId: number; producto: string; presentacion: string | null
+  costoBase: number | null; costoActual: number | null; variacionCosto: number | null
+  mermaBase: number | null; mermaActual: number | null; kwhBase: number | null; kwhActual: number | null
+  margenBase: number | null; margenActual: number | null; volumenAnual: number | null; ahorroAnual: number | null
+}
+
+export interface DetalleIntervencion {
+  intervencion: IntervencionFila
+  descripcion: string | null
+  productos: ProductoImpacto[]
+  resumen: {
+    mermaBase: number | null; mermaActual: number | null; variacionCosto: number | null; costoBase: number | null
+    costoActual: number | null; margenBase: number | null; margenActual: number | null; ahorroAnual: number | null
+    faltaVolumen: boolean
+  }
+  evolucion: { meses: string[]; series: { nombre: string; valores: (number | null)[] }[]; inicio: number | null; fin: number | null }
+  notas: string[]
+  editable: boolean
 }

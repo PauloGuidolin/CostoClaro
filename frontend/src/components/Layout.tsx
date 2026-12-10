@@ -22,6 +22,7 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import SupportAgentIcon from '@mui/icons-material/SupportAgentOutlined'
 import LabelIcon from '@mui/icons-material/LabelOutlined'
 import CommentIcon from '@mui/icons-material/CommentOutlined'
+import BuildIcon from '@mui/icons-material/BuildOutlined'
 import StraightenIcon from '@mui/icons-material/StraightenOutlined'
 import InsightsIcon from '@mui/icons-material/InsightsOutlined'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -54,10 +55,12 @@ const ITEMS: Item[] = [
   { texto: 'Reportes', ruta: '/app/reportes', icono: <AssessmentIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'], disponible: true },
   { texto: 'Comparativa', ruta: '/app/comparativa', icono: <CompareIcon />, roles: ['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL'] },
   { texto: 'Asesoramiento', ruta: '/app/asesoramiento', icono: <HandshakeIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
+  { texto: 'Intervenciones', ruta: '/app/intervenciones', icono: <BuildIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
   { texto: 'Mi empresa', ruta: '/app/empresa', icono: <BusinessIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
   { texto: 'Usuarios', ruta: '/app/usuarios', icono: <GroupIcon />, roles: ['ADMIN_EMPRESA'], disponible: true },
   { texto: 'Mis empresas', ruta: '/asesor/empresas', icono: <BusinessIcon />, roles: ['ASESOR'], disponible: true },
   { texto: 'Observaciones', ruta: '/asesor/observaciones', icono: <CommentIcon />, roles: ['ASESOR'], disponible: true },
+  { texto: 'Intervenciones', ruta: '/asesor/intervenciones', icono: <BuildIcon />, roles: ['ASESOR'], disponible: true },
   { texto: 'Indicadores sectoriales', ruta: '/asesor/indicadores', icono: <InsightsIcon />, roles: ['ASESOR'] },
   { texto: 'Empresas', ruta: '/admin/empresas', icono: <BusinessIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },
   { texto: 'Asesores', ruta: '/admin/asesores', icono: <SupportAgentIcon />, roles: ['ADMIN_SISTEMA'], disponible: true },

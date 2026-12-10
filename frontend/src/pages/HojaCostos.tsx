@@ -5,7 +5,7 @@ import {
 import ExpandIcon from '@mui/icons-material/KeyboardArrowDown'
 import CollapseIcon from '@mui/icons-material/KeyboardArrowUp'
 import PdfIcon from '@mui/icons-material/PictureAsPdfOutlined'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/cliente'
 import type { Costeo, CosteoPresentacion, HojaCostos as Hoja } from '../api/tipos'
@@ -205,6 +205,10 @@ export default function HojaCostos({ base = '', volver = '/app/productos' }: { b
               <Linea texto="Unidades útiles" valor={numero(c.unidadesUtiles)} />
               <Linea texto="Costo directo del lote" valor={`$ ${pesos(c.costoDirectoLote)}`} />
               <Linea texto="Gastos indirectos por hora de MO" valor={c.tasaIndirectos == null ? 'No compartido' : `$ ${pesos(c.tasaIndirectos)}`} />
+              {!semi && (
+                <VolumenAnual productoId={hoja.id} valor={hoja.volumenAnual} editable={puedeEditar} unidad={p?.nombre ?? 'unidades'}
+                  alGuardar={(v) => { setHoja({ ...hoja, volumenAnual: v }); setAviso('Volumen anual guardado') }} />
+              )}
             </CardContent>
           </Card>
           {!semi && p && (
@@ -331,10 +335,48 @@ function Dato({ titulo, valor, detalle }: { titulo: string; valor: string; detal
   )
 }
 
-function Linea({ texto, valor, fuerte }: { texto: string; valor: string; fuerte?: boolean }) {
+function Linea({ texto, valor, fuerte }: { texto: string; valor: ReactNode; fuerte?: boolean }) {
   return (
     <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.25, fontWeight: fuerte ? 700 : 400 }}>
       <span>{texto}</span><span style={{ whiteSpace: 'nowrap', marginLeft: 12 }}>{valor}</span>
     </Box>
+  )
+}
+
+/**
+ * Historia #32, criterio 4: volumen anual de producción de la presentación principal. Lo informa la empresa y sirve para
+ * estimar el ahorro de las intervenciones del INTI.
+ */
+function VolumenAnual({ productoId, valor, editable, unidad, alGuardar }: {
+  productoId: number; valor: number | null; editable: boolean; unidad: string; alGuardar: (v: number | null) => void
+}) {
+  const [editando, setEditando] = useState(false)
+  const [texto, setTexto] = useState(valor == null ? '' : String(valor))
+  const [error, setError] = useState<string | null>(null)
+  const guardar = async () => {
+    const n = texto.trim() === '' ? null : Number(texto.replace(/\./g, ''))
+    if (n != null && (!Number.isInteger(n) || n < 0)) { setError('Ingresá un número entero'); return }
+    try {
+      const r = await api.put<{ volumenAnual: number | null }>(`/productos/${productoId}/volumen`, { volumenAnual: n })
+      alGuardar(r.volumenAnual); setEditando(false); setError(null)
+    } catch (e) { if (e instanceof ApiError) setError(e.message) }
+  }
+  if (editando) {
+    return (
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', mt: 1 }}>
+        <TextField size="small" label={`Producción anual (${unidad})`} value={texto} autoFocus
+          onChange={(e) => setTexto(e.target.value.replace(/[^0-9]/g, ''))} error={!!error} helperText={error ?? ' '} />
+        <Button size="small" variant="contained" onClick={guardar} sx={{ mt: 0.5 }}>Guardar</Button>
+      </Box>
+    )
+  }
+  return (
+    <Linea texto="Producción anual estimada"
+      valor={
+        <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+          {valor == null ? 'Sin informar' : `${numero(valor)} u`}
+          {editable && <Button size="small" sx={{ minWidth: 0, py: 0 }} onClick={() => setEditando(true)}>Editar</Button>}
+        </Box>
+      } />
   )
 }

@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import Ingresar from './pages/Ingresar'
 import ActualizarPrecios from './pages/ActualizarPrecios'
 import Asesoramiento from './pages/Asesoramiento'
+import Intervenciones from './pages/Intervenciones'
 import EmpresaAsesorada from './pages/EmpresaAsesorada'
 import MisEmpresas from './pages/MisEmpresas'
 import ObservacionesAsesor from './pages/ObservacionesAsesor'
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="/app/simulador" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Simulador /></Protegida>} />
         <Route path="/app/reportes" element={<Protegida roles={['ADMIN_EMPRESA', 'RESPONSABLE_COMERCIAL']}><Reportes /></Protegida>} />
         <Route path="/app/asesoramiento" element={<Protegida roles={['ADMIN_EMPRESA']}><Asesoramiento /></Protegida>} />
+        <Route path="/app/intervenciones" element={<Protegida roles={['ADMIN_EMPRESA']}><Intervenciones modo="empresa" /></Protegida>} />
         <Route path="/app/alertas" element={<Protegida roles={EMPRESA}><Alertas /></Protegida>} />
         {PENDIENTES.map(([ruta, titulo, sprint]) => (
           <Route key={ruta} path={`/app/${ruta}`} element={<Protegida roles={EMPRESA}><Proximamente titulo={titulo} sprint={sprint} /></Protegida>} />
@@ -76,6 +78,7 @@ export default function App() {
         <Route path="/asesor/empresas" element={<Protegida roles={['ASESOR']}><MisEmpresas /></Protegida>} />
         <Route path="/asesor/empresas/:empresaId" element={<Protegida roles={['ASESOR']}><EmpresaAsesorada /></Protegida>} />
         <Route path="/asesor/empresas/:empresaId/productos/:id" element={<Protegida roles={['ASESOR']}><HojaAsesor /></Protegida>} />
+        <Route path="/asesor/intervenciones" element={<Protegida roles={['ASESOR']}><Intervenciones modo="asesor" /></Protegida>} />
         <Route path="/asesor/observaciones" element={<Protegida roles={['ASESOR']}><ObservacionesAsesor /></Protegida>} />
         <Route path="/asesor/indicadores" element={<Protegida roles={['ASESOR']}><Proximamente titulo="Indicadores sectoriales" sprint="Sprint 8" /></Protegida>} />
         <Route path="/admin/empresas" element={<Protegida roles={['ADMIN_SISTEMA']}><AdminEmpresas /></Protegida>} />

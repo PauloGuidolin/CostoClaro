@@ -128,6 +128,13 @@ public class ProductoControlador {
         return servicio.duplicar(SesionActual.empresaId(), id);
     }
 
+    /** Historia #32, criterio 4: la empresa informa su volumen anual de producción (para estimar ahorros). */
+    @PutMapping("/{id}/volumen")
+    @PreAuthorize(ESCRITURA)
+    public ProductoDtos.VolumenAnual guardarVolumen(@PathVariable Long id, @Valid @RequestBody ProductoDtos.VolumenAnual d) {
+        return new ProductoDtos.VolumenAnual(servicio.guardarVolumen(SesionActual.empresaId(), id, d.volumenAnual()));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize(ESCRITURA)
     @ResponseStatus(HttpStatus.NO_CONTENT)

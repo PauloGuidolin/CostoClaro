@@ -132,6 +132,10 @@ public final class ProductoDtos {
     public record HojaCostos(Long id, String nombre, String categoria, TipoProducto tipo, EstadoProducto estado,
                              String codigo, BigDecimal rendimiento, String unidadRendimiento, BigDecimal mermaProceso,
                              String descripcion, LocalDateTime fechaCalculo, Costeo costeo, List<String> insumosDesactualizados,
-                             int diasDesactualizado) {
+                             int diasDesactualizado, Integer volumenAnual) {
+    }
+
+    /** Historia #32, criterio 4: volumen anual de producción ({@code null} = no informado). */
+    public record VolumenAnual(@jakarta.validation.constraints.Min(value = 0, message = "No puede ser negativo") Integer volumenAnual) {
     }
 }

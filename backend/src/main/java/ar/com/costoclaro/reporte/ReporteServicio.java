@@ -175,9 +175,6 @@ public class ReporteServicio {
         if (p.getPresentaciones().isEmpty()) throw ApiException.invalido("El producto no tiene presentaciones");
         Long presentacionId = p.getPresentaciones().get(0).getId();
         List<YearMonth> meses = meses(f);
-        List<Insumo> todos = new ArrayList<>(insumos.listarActivos(empresaId, TipoInsumo.INSUMO));
-        todos.addAll(insumos.listarActivos(empresaId, TipoInsumo.ENVASE));
-
         List<String> etiquetas = new ArrayList<>();
         List<BigDecimal> valores = new ArrayList<>();
         List<List<Object>> filas = new ArrayList<>();
@@ -187,19 +184,9 @@ public class ReporteServicio {
         LocalDate hoy = LocalDate.now();
         for (YearMonth m : meses) {
             LocalDate fecha = m.equals(YearMonth.now()) ? hoy : m.atEndOfMonth();
-            Map<Long, BigDecimal> preciosMes = new HashMap<>();
-            for (Insumo i : todos) {
-                var vigente = precios.findFirstByInsumoIdAndFechaLessThanEqualOrderByFechaDescIdDesc(i.getId(), fecha);
-                if (vigente.isEmpty()) {
-                    usoPrimerPrecio = true;
-                    vigente = precios.findFirstByInsumoIdAndFechaGreaterThanEqualOrderByFechaAscIdAsc(i.getId(), LocalDate.of(1900, 1, 1));
-                }
-                vigente.ifPresent(v -> preciosMes.put(i.getId(), v.getPrecioUnitario()));
-            }
-            BigDecimal gastosMes = gastos.findFirstByEmpresaIdAndPeriodoLessThanEqualOrderByPeriodoDesc(empresaId, m.toString())
-                    .map(g -> gastos.total(empresaId, g.getPeriodo())).orElse(BigDecimal.ZERO);
-            BigDecimal costo = costeo.simular(empresaId, new Supuestos(preciosMes, Map.of(), null, null, gastosMes, new HashMap<>())).stream()
-                    .filter(c -> c.presentacionId().equals(presentacionId)).map(CostoSimulado::costoSimulado).findFirst().orElse(null);
+            CostosEnFecha c = costosEnFecha(empresaId, fecha);
+            usoPrimerPrecio |= c.usoPrimerPrecio();
+            BigDecimal costo = c.porPresentacion().get(presentacionId);
             if (costo == null) continue;
             if (inicial == null) inicial = costo;
             etiquetas.add(mes(m));
@@ -220,6 +207,39 @@ public class ReporteServicio {
                         null, null, null),
                 List.of(col("Mes"), pesos("Costo unitario"), pct("Variación mensual"), pct("Variación acumulada")),
                 filas, List.of(), notas);
+    }
+
+    /** Costo unitario de cada presentación a una fecha. {@code usoPrimerPrecio}: algún insumo no tenía precio todavía. */
+    public record CostosEnFecha(Map<Long, BigDecimal> porPresentacion, boolean usoPrimerPrecio) {
+    }
+
+    /**
+     * Reconstruye el costo de todas las presentaciones a una fecha con los precios de insumos y envases vigentes ese día
+     * y los gastos fijos de ese mes, usando el mismo motor del simulador (no guarda nada). La mano de obra y la energía se
+     * toman con sus valores actuales. Lo usan la evolución de costos y las intervenciones (historia #32).
+     */
+    @Transactional(readOnly = true)
+    public CostosEnFecha costosEnFecha(Long empresaId, LocalDate fecha) {
+        List<Insumo> todos = new ArrayList<>(insumos.listarActivos(empresaId, TipoInsumo.INSUMO));
+        todos.addAll(insumos.listarActivos(empresaId, TipoInsumo.ENVASE));
+        Map<Long, BigDecimal> preciosDia = new HashMap<>();
+        boolean usoPrimerPrecio = false;
+        for (Insumo i : todos) {
+            var vigente = precios.findFirstByInsumoIdAndFechaLessThanEqualOrderByFechaDescIdDesc(i.getId(), fecha);
+            if (vigente.isEmpty()) {
+                usoPrimerPrecio = true;
+                vigente = precios.findFirstByInsumoIdAndFechaGreaterThanEqualOrderByFechaAscIdAsc(i.getId(), LocalDate.of(1900, 1, 1));
+            }
+            vigente.ifPresent(v -> preciosDia.put(i.getId(), v.getPrecioUnitario()));
+        }
+        String periodo = YearMonth.from(fecha).toString();
+        BigDecimal gastosMes = gastos.findFirstByEmpresaIdAndPeriodoLessThanEqualOrderByPeriodoDesc(empresaId, periodo)
+                .map(g -> gastos.total(empresaId, g.getPeriodo())).orElse(BigDecimal.ZERO);
+        Map<Long, BigDecimal> resultado = new HashMap<>();
+        for (CostoSimulado c : costeo.simular(empresaId, new Supuestos(preciosDia, Map.of(), null, null, gastosMes, new HashMap<>()))) {
+            if (c.costoSimulado() != null) resultado.put(c.presentacionId(), c.costoSimulado());
+        }
+        return new CostosEnFecha(resultado, usoPrimerPrecio);
     }
 
     // ---------- Punto de equilibrio ----------
@@ -510,7 +530,7 @@ public class ReporteServicio {
         return meses.size() == 1 ? mes(meses.get(0)) : mes(meses.get(0)) + " a " + mes(meses.get(meses.size() - 1));
     }
 
-    static BigDecimal variacion(BigDecimal antes, BigDecimal despues) {
+    public static BigDecimal variacion(BigDecimal antes, BigDecimal despues) {
         if (antes == null || despues == null || antes.signum() == 0) return null;
         return despues.subtract(antes).multiply(CIEN).divide(antes, 1, RoundingMode.HALF_UP);
     }

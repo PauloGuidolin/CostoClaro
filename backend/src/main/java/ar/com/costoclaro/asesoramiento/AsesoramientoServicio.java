@@ -199,7 +199,7 @@ public class AsesoramientoServicio {
                 c.unidadesUtiles(), c.costoDirectoUnitario(), null, c.costoIndirectoUnitario(), c.costoUnitario(), c.presentaciones(),
                 c.margen(), c.iva(), c.margenMinimo(), c.avisos());
         return new HojaCostos(h.id(), h.nombre(), h.categoria(), h.tipo(), h.estado(), h.codigo(), h.rendimiento(), h.unidadRendimiento(),
-                h.mermaProceso(), h.descripcion(), h.fechaCalculo(), oculto, h.insumosDesactualizados(), h.diasDesactualizado());
+                h.mermaProceso(), h.descripcion(), h.fechaCalculo(), oculto, h.insumosDesactualizados(), h.diasDesactualizado(), h.volumenAnual());
     }
 
     /** Ajusta los filtros de un reporte al alcance autorizado. */

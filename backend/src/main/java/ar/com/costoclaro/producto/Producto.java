@@ -74,6 +74,10 @@ public class Producto {
     @Column(name = "gas_m3", nullable = false)
     private BigDecimal gasM3 = BigDecimal.ZERO;
 
+    /** Historia #32, criterio 4: unidades por año de la presentación principal que informa la empresa. */
+    @Column(name = "volumen_anual")
+    private Integer volumenAnual;
+
     private BigDecimal margen;
 
     private BigDecimal iva;
@@ -163,6 +167,8 @@ public class Producto {
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public BigDecimal getKwh() { return kwh; }
     public void setKwh(BigDecimal kwh) { this.kwh = kwh; }
+    public Integer getVolumenAnual() { return volumenAnual; }
+    public void setVolumenAnual(Integer volumenAnual) { this.volumenAnual = volumenAnual; }
     public BigDecimal getGasM3() { return gasM3; }
     public void setGasM3(BigDecimal gasM3) { this.gasM3 = gasM3; }
     public BigDecimal getMargen() { return margen; }

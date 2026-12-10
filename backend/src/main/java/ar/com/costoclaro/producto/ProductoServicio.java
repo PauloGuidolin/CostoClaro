@@ -106,7 +106,7 @@ public class ProductoServicio {
                 c.costoIndirectoUnitario(), c.costoUnitario(), pres, c.margen(), c.iva(), c.margenMinimo(), c.avisos());
         return new HojaCostos(p.getId(), p.getNombre(), p.getCategoria().getNombre(), p.getTipo(), p.getEstado(), p.getCodigo(),
                 p.getRendimiento(), p.getUnidadRendimiento(), p.getMermaProceso(), p.getDescripcion(), p.getFechaCalculo(), completo,
-                desactualizados(empresaId, p), diasDesactualizado(empresaId));
+                desactualizados(empresaId, p), diasDesactualizado(empresaId), p.getVolumenAnual());
     }
 
     /** Historia #21, criterio 7: insumos y envases del producto con el precio más viejo que lo configurado. */
@@ -305,6 +305,14 @@ public class ProductoServicio {
             }
         }
         return fichaDe(c);
+    }
+
+    /** Historia #32, criterio 4: volumen anual de producción informado por la empresa (0 o vacío = sin informar). */
+    @Transactional
+    public Integer guardarVolumen(Long empresaId, Long id, Integer volumen) {
+        Producto p = productos.findByIdAndEmpresaId(id, empresaId).orElseThrow(() -> ApiException.noEncontrado("Producto no encontrado"));
+        p.setVolumenAnual(volumen == null || volumen == 0 ? null : volumen);
+        return p.getVolumenAnual();
     }
 
     /** Un borrador se descarta; un producto activo se da de baja si ningún otro lo usa como ingrediente. */
