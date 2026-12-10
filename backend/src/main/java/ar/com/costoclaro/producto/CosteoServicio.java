@@ -57,6 +57,9 @@ public class CosteoServicio {
     private final GastoFijoRepositorio gastos;
     private final AlertaServicio alertas;
 
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager em;
+
     public CosteoServicio(ProductoRepositorio productos, InsumoRepositorio insumos, PuestoRepositorio puestos,
                           UnidadMedidaRepositorio unidades, ParametrosCosteoRepositorio parametros, GastoFijoRepositorio gastos,
                           AlertaServicio alertas) {
@@ -271,9 +274,19 @@ public class CosteoServicio {
     public int recalcularEmpresa(Long empresaId, String causa) {
         Set<Long> hechos = new HashSet<>();
         List<Producto> activos = productos.findByEmpresaIdAndEstado(empresaId, EstadoProducto.ACTIVO);
-        for (Producto p : activos) {
-            recalcular(empresaId, p, hechos, new HashSet<>());
+        // Requerimiento de rendimiento (200 productos en menos de 3 s): mientras se recalcula, las consultas no fuerzan a
+        // Hibernate a revisar y guardar los productos ya modificados (eso hacía que el tiempo creciera con el cuadrado de
+        // la cantidad). Los costos nuevos se guardan todos juntos antes de evaluar las alertas.
+        jakarta.persistence.FlushModeType modo = em.getFlushMode();
+        em.setFlushMode(jakarta.persistence.FlushModeType.COMMIT);
+        try {
+            for (Producto p : activos) {
+                recalcular(empresaId, p, hechos, new HashSet<>());
+            }
+        } finally {
+            em.setFlushMode(modo);
         }
+        em.flush();
         alertas.evaluarMargenes(empresaId, causa);
         return hechos.size();
     }

@@ -38,3 +38,13 @@ costoclaro:
     dias-recordarme: 7
   cors:
     origenes: ${CORS_ORIGENES:http://localhost:5173}
+  # Primer administrador del sistema en una instalación nueva (ver AdministradorInicial).
+  admin-inicial:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
