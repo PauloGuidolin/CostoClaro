@@ -15,7 +15,7 @@ export default function Inicio() {
   const { usuario } = useAuth()
   if (usuario) return <Navigate to={inicioDeRol(usuario.rol)} replace />
   return (
-    <Box sx={{ bgcolor: '#fff', minHeight: '100vh' }}>
+    <Box sx={{ bgcolor: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Container sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 2 }}>
         <Logo />
         <Stack direction="row" spacing={1}>
@@ -23,7 +23,8 @@ export default function Inicio() {
           <Button component={RouterLink} to="/registro" variant="contained">Registrar mi empresa</Button>
         </Stack>
       </Container>
-      <Box sx={{ background: 'linear-gradient(160deg, #EEF6F3, #fff)', py: { xs: 6, md: 10 } }}>
+      {/* El bloque principal se estira para que el footer quede siempre al fondo de la pantalla. */}
+      <Box sx={{ background: 'linear-gradient(160deg, #EEF6F3, #fff)', py: { xs: 6, md: 10 }, flex: 1, display: 'flex', alignItems: 'center' }}>
         <Container>
           <Typography variant="h3" sx={{ fontWeight: 800, color: 'primary.dark', maxWidth: 680, fontSize: { xs: 32, md: 46 } }}>
             Sabé cuánto te cuesta cada producto que elaborás
