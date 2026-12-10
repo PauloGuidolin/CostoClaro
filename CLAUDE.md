@@ -47,6 +47,9 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
 - Tests: `cd backend && mvn test`
 - Frontend: `cd frontend && npm install && npm run dev` → http://localhost:5173 (proxy `/api` → 8080).
 - Antes de commitear: `mvn test` en backend y `npm run build` en frontend deben pasar.
+- Repositorio: https://github.com/PauloGuidolin/CostoClaro (rama `main`). La facultad pide historial: **un commit por cada
+  etapa terminada** (historia, pantalla o corrección), con mensaje en español que diga qué se hizo, y push a `origin`.
+  Los Sprints 0–7 se subieron juntos el 09/12/2026 (un commit por sprint); desde el Sprint 8 se commitea paso a paso.
 
 ## Plan de sprints (punto 11 de la propuesta)
 - ✅ Sprint 0–1: estructura, auth JWT (registro, login con bloqueo por intentos, roles), Mi empresa + parámetros,
@@ -97,5 +100,4 @@ una, reemplazar su ruta por la página real y marcar `disponible: true` en el me
 - Recuperación de contraseña por email (historia #3, criterios 6–7): requiere configurar envío de emails.
 - Alta de usuarios y de asesores: hoy se define una contraseña inicial; la propuesta prevé un email de invitación.
 - Auditoría de cambios de parámetros (TODO en `EmpresaServicio`).
-- Historial en GitHub: la carpeta todavía no es un repositorio git (la facultad pide un commit por cada etapa).
 - Resumen diario de alertas por email (historia #26, criterio 7): requiere configurar envío de emails, igual que #3.
