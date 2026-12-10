@@ -90,12 +90,19 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
   suspender/reactivar, asesores (con `usuario.especialidad` y contraseña inicial) y rubros en la tabla `rubro`
   (reemplaza la lista fija de `Catalogos`). `JwtFiltro` verifica en cada pedido que el usuario siga activo y su empresa no
   esté suspendida, así la suspensión corta la sesión en el momento. Las unidades de medida (#34) ya estaban desde el Sprint 2.
-- ⏭️ **Sprint 8 (siguiente)**: asesoramiento (#28, #29), indicadores sectoriales (#30), comparativa (#31), intervenciones (#32).
-  Al dar de baja un asesor, revocar también sus accesos a empresas (TODO en `AdminServicio.cambiarEstadoAsesor`).
-- Sprint 9: pruebas integrales, despliegue con Docker, manual de usuario.
+- ✅ Sprint 8 (migraciones V8–V10): asesoramiento del INTI (#28, #29, `asesoramiento/`: accesos de asesores por empresa,
+  observaciones y alertas `ASESORAMIENTO`; al dar de baja un asesor se revocan sus accesos), intervenciones e impacto
+  (#32, `intervencion/`, línea de base vs. costos actuales con `ReporteServicio.costosEnFecha`, `producto.volumen_anual`),
+  indicadores sectoriales (#30) y comparativa (#31) en `sectorial/`: `CalculoSectorial` es puro (cubierto por
+  `CalculoSectorialTest`), cada empresa pesa lo mismo y nada se muestra con menos de 5 empresas (`MINIMO`); el mes en
+  curso se calcula al vuelo y `ProcesoDiario` guarda el mes en `indicador_sectorial` (JSON) el último día. Las mermas se
+  comparan por `producto_tipo` (catálogo que administra `ADMIN_SISTEMA`; la empresa lo elige en la ficha técnica).
+  Solicitudes de asistencia al INTI (`solicitud_asistencia`). Además: envases con precio por pack
+  (`InsumoServicio.precioEnvase`), diseño responsive (menú desplegable en móvil) y el logout vuelve a la portada.
+- ⏭️ **Sprint 9 (siguiente)**: pruebas integrales, despliegue con Docker, manual de usuario.
 
-En el frontend, las secciones pendientes muestran `Proximamente` (ver `PENDIENTES` en `src/App.tsx`); al implementar
-una, reemplazar su ruta por la página real y marcar `disponible: true` en el menú (`src/components/Layout.tsx`).
+Ya no quedan secciones `Proximamente`: `PENDIENTES` en `src/App.tsx` está vacío (se puede reutilizar si se agrega una
+sección planificada; al implementarla, marcar `disponible: true` en `src/components/Layout.tsx`).
 
 ## Pendientes conocidos
 - Recuperación de contraseña por email (historia #3, criterios 6–7): requiere configurar envío de emails.
