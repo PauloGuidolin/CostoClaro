@@ -106,6 +106,12 @@ Abrí http://localhost (o el puerto de `PUERTO_WEB`). En producción no se carga
 [`docs/Manual de usuario.md`](docs/Manual%20de%20usuario.md): guía por rol (administrador de empresa, encargado de
 producción, responsable comercial, asesor del INTI y administrador del sistema) y preguntas frecuentes.
 
+
+## Carpeta final
+
+[`docs/carpeta-final/`](docs/carpeta-final/README.md): verificación de los criterios de aceptación de las 34 historias,
+resultados de las pruebas, modelo de datos, capturas de todas las pantallas y guion de la defensa.
+
 ## Estado del desarrollo
 
 | Sprint | Contenido | Estado |

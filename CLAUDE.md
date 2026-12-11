@@ -115,7 +115,7 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
 Ya no quedan secciones `Proximamente`: `PENDIENTES` en `src/App.tsx` está vacío (se puede reutilizar si se agrega una
 sección planificada; al implementarla, marcar `disponible: true` en `src/components/Layout.tsx`).
 
-## Después del Sprint 9 (migraciones V11–V12)
+## Después del Sprint 9 (migraciones V11–V13)
 - Auditoría (`auditoria/`, tabla `auditoria`): `AuditoriaServicio.registrar(...)`/`registrarCambios(...)` guarda usuario,
   fecha, valor anterior y nuevo. Hoy se registran los parámetros de costeo (`EmpresaServicio`) y los ingredientes de las
   recetas (`ProductoServicio.guardarIngredientes`). Se ve en Mi empresa → Registro de cambios (solo `ADMIN_EMPRESA`).
@@ -128,6 +128,12 @@ sección planificada; al implementarla, marcar `disponible: true` en `src/compon
   - Bienvenida al registrarse (#2), aviso al asesor al compartirle un acceso (#28) y resumen diario de alertas (#26,
     `alerta/ResumenAlertas`, 7:30, `usuario.resumen_alertas`, se activa en Mi perfil).
   - En las pruebas, `CorreosIT` espía `CorreoServicio` con `@MockitoSpyBean` para ver qué se habría enviado.
+- Sesiones (V13): `POST /api/auth/salir` guarda el `jti` del token en `token_revocado` (#4, criterio 5; se limpian en
+  `ProcesoDiario`). Cada token lleva `sv` = `usuario.version_sesion`; cambiar o restablecer la contraseña la incrementa y
+  corta las demás sesiones (#5, criterio 5). `PUT /api/perfil/password` devuelve `{token}` nuevo para la sesión actual.
+- Carpeta final en `docs/carpeta-final/` (matriz de los 210 criterios, resultados de pruebas, modelo de datos generado
+  desde `information_schema`, 38 capturas y guion de la defensa). Diferencias aceptadas con la propuesta: foto de perfil
+  (#5.1), asistente tras el registro (#2.6) y reemplazo de envase en uso (#12.5).
 
 ## Pendientes conocidos
 - Auditoría de otros cambios (mano de obra de la receta, presentaciones): hoy solo parámetros e ingredientes.
