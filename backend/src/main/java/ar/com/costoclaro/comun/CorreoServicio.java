@@ -95,7 +95,7 @@ public class CorreoServicio {
         }
         try {
             var mensaje = smtp.createMimeMessage();
-            var h = new MimeMessageHelper(mensaje, false, "UTF-8");
+            var h = new MimeMessageHelper(mensaje, true, "UTF-8");
             h.setFrom(remitente);
             h.setTo(c.para());
             h.setSubject(c.asunto());
