@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../api/cliente'
 import type { Empresa, Parametros } from '../api/tipos'
 import Titulo from '../components/Titulo'
+import RegistroCambios from '../components/RegistroCambios'
 
 const CONDICIONES = [
   ['RESPONSABLE_INSCRIPTO', 'Responsable inscripto'],
@@ -22,6 +23,7 @@ export default function MiEmpresa() {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [recargarRegistro, setRecargarRegistro] = useState(0)
 
   useEffect(() => {
     Promise.all([api.get<Empresa>('/empresa'), api.get<Parametros>('/empresa/parametros'), api.get<string[]>('/rubros')])
@@ -43,7 +45,7 @@ export default function MiEmpresa() {
         api.put<Empresa>('/empresa', empresa),
         api.put<Parametros>('/empresa/parametros', parametros),
       ])
-      setEmpresa(e); setParametros(p); setAviso('Cambios guardados')
+      setEmpresa(e); setParametros(p); setAviso('Cambios guardados'); setRecargarRegistro((n) => n + 1)
     } catch (err) {
       if (err instanceof ApiError) { setError(err.message); setErrores(err.campos) }
     } finally {
@@ -102,6 +104,7 @@ export default function MiEmpresa() {
           </TextField>
         </Card>
       </Box>
+      <RegistroCambios recargar={recargarRegistro} />
       <Snackbar open={!!aviso} autoHideDuration={3000} onClose={() => setAviso(null)} message={aviso} />
     </>
   )

@@ -13,6 +13,10 @@ import ar.com.costoclaro.empresa.EmpresaDtos.EditarEmpresa;
 import ar.com.costoclaro.empresa.EmpresaDtos.EmpresaDto;
 import ar.com.costoclaro.empresa.EmpresaDtos.ParametrosDto;
 import ar.com.costoclaro.producto.CosteoServicio;
+import ar.com.costoclaro.auditoria.AuditoriaServicio;
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Service
 public class EmpresaServicio {
@@ -22,10 +26,12 @@ public class EmpresaServicio {
     private final CosteoServicio costeo;
 
     private final RubroRepositorio rubros;
+    private final AuditoriaServicio auditoria;
 
     public EmpresaServicio(EmpresaRepositorio empresas, ParametrosCosteoRepositorio parametros, CosteoServicio costeo,
-                           RubroRepositorio rubros) {
+                           RubroRepositorio rubros, AuditoriaServicio auditoria) {
         this.rubros = rubros;
+        this.auditoria = auditoria;
         this.empresas = empresas;
         this.parametros = parametros;
         this.costeo = costeo;
@@ -60,10 +66,11 @@ public class EmpresaServicio {
         return ParametrosDto.de(buscarParametros(empresaId));
     }
 
-    /** Al guardar se recalculan todos los productos. TODO (Sprint 7): registrar auditoría de los cambios. */
+    /** Al guardar se recalculan todos los productos y cada valor modificado queda en la auditoría (criterios 4 y 5). */
     @Transactional
     public ParametrosDto editarParametros(Long empresaId, ParametrosDto d) {
         ParametrosCosteo p = buscarParametros(empresaId);
+        Map<String, String> antes = valoresLegibles(ParametrosDto.de(p));
         p.setPrecioKwh(d.precioKwh());
         p.setPrecioM3Gas(d.precioM3Gas());
         p.setIvaDefecto(d.ivaDefecto());
@@ -72,8 +79,27 @@ public class EmpresaServicio {
         p.setDiasDesactualizado(d.diasDesactualizado());
         p.setCriterioProrrateo(d.criterioProrrateo());
         parametros.flush();
+        auditoria.registrarCambios(empresaId, AuditoriaServicio.PARAMETROS, "Modificación", antes, valoresLegibles(ParametrosDto.de(p)));
         costeo.recalcularEmpresa(empresaId, "por el cambio de los parámetros de costeo");
         return ParametrosDto.de(p);
+    }
+
+    /** Nombre del parámetro → valor como lo ve el usuario, para el registro de auditoría. */
+    private static Map<String, String> valoresLegibles(ParametrosDto d) {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("Precio energía eléctrica", "$ " + numero(d.precioKwh()) + " por kWh");
+        m.put("Precio gas natural", "$ " + numero(d.precioM3Gas()) + " por m³");
+        m.put("IVA por defecto", numero(d.ivaDefecto()) + " %");
+        m.put("Margen mínimo aceptable", numero(d.margenMinimo()) + " %");
+        m.put("Horas de mano de obra mensuales", numero(d.horasMoMes()) + " h");
+        m.put("Precio desactualizado después de", d.diasDesactualizado() + " días");
+        m.put("Criterio de prorrateo de gastos fijos", d.criterioProrrateo() == ParametrosCosteo.CriterioProrrateo.HORAS_MO
+                ? "Por horas de mano de obra directa" : "Por unidades producidas");
+        return m;
+    }
+
+    private static String numero(BigDecimal v) {
+        return v == null ? "" : v.stripTrailingZeros().toPlainString();
     }
 
     // ---------- Logo y membrete de los documentos exportados ----------

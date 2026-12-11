@@ -50,6 +50,9 @@ El **Panel** muestra una guía de primeros pasos. El orden que conviene seguir e
 - **Logo**: aparece en el membrete de todos los PDF (hoja de costos, lista de precios, reportes).
 - **Parámetros de costeo**: cuando cambiás uno, todos los productos se recalculan solos.
 - **Participar de los indicadores sectoriales del INTI (datos anónimos)**: habilita la sección *Comparativa* (ver 2.11).
+- **Registro de cambios** (al pie de la página): quién cambió cada parámetro de costeo o los ingredientes de una receta,
+  cuándo, y los valores anterior y nuevo. Se puede filtrar por *Parámetros* o *Recetas*. Los registros no se pueden
+  modificar ni borrar.
 
 ### 2.2 Usuarios
 Alta de usuarios con su rol (encargado de producción, responsable comercial u otro administrador) y una contraseña

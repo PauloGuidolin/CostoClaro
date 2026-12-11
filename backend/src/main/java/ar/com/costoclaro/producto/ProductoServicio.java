@@ -1,5 +1,7 @@
 package ar.com.costoclaro.producto;
 
+import ar.com.costoclaro.auditoria.AuditoriaServicio;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -49,11 +51,14 @@ public class ProductoServicio {
     private final CosteoServicio costeo;
     private final PrecioServicio precios;
     private final ar.com.costoclaro.sectorial.ProductoTipoRepositorio tiposProducto;
+    private final AuditoriaServicio auditoria;
 
     public ProductoServicio(ProductoRepositorio productos, CategoriaProductoRepositorio categorias, EmpresaRepositorio empresas,
                             UnidadMedidaRepositorio unidades, InsumoRepositorio insumos, PuestoRepositorio puestos,
                             ParametrosCosteoRepositorio parametros, CosteoServicio costeo,
-                            PrecioServicio precios, ar.com.costoclaro.sectorial.ProductoTipoRepositorio tiposProducto) {
+                            PrecioServicio precios, ar.com.costoclaro.sectorial.ProductoTipoRepositorio tiposProducto,
+                            AuditoriaServicio auditoria) {
+        this.auditoria = auditoria;
         this.productos = productos;
         this.categorias = categorias;
         this.empresas = empresas;
@@ -167,6 +172,7 @@ public class ProductoServicio {
     @Transactional
     public Ficha guardarIngredientes(Long empresaId, Long id, Ingredientes d) {
         Producto p = buscar(empresaId, id);
+        String recetaAnterior = resumenReceta(p);
         // Valida conversiones de unidades y referencias circulares antes de guardar
         Ficha prueba = new Ficha(p.getId(), p.getEstado(), datosDe(p), d.ingredientes(), List.of(), null, null, null, null, List.of());
         costeo.costear(empresaId, prueba, p.getId());
@@ -188,8 +194,22 @@ public class ProductoServicio {
                         i.cantidad(), ingresada, orden++));
             }
         }
+        String recetaNueva = resumenReceta(p);
+        if (!recetaNueva.equals(recetaAnterior)) {
+            auditoria.registrar(empresaId, AuditoriaServicio.RECETA, p.getNombre(),
+                    recetaAnterior.isEmpty() ? "Alta de receta" : "Modificación de receta",
+                    recetaAnterior.isEmpty() ? null : recetaAnterior, recetaNueva);
+        }
         recalcularSiActivo(empresaId, p);
         return fichaDe(p);
+    }
+
+    /** Ingredientes de la receta en texto ("Azúcar: 3 kg; Durazno: 10 kg"), para la auditoría. */
+    private static String resumenReceta(Producto p) {
+        return p.getIngredientes().stream()
+                .map(i -> (i.getInsumo() != null ? i.getInsumo().getNombre() : i.getSemielaborado().getNombre()) + ": "
+                        + i.getCantidadIngresada().stripTrailingZeros().toPlainString() + " " + i.getUnidadIngresada().getSimbolo())
+                .collect(java.util.stream.Collectors.joining("; "));
     }
 
     /** Paso 3 (historia #19). La falta de mano de obra es solo una advertencia. */
