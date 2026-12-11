@@ -29,6 +29,8 @@ corresponden. En el celular, el menú se abre con el botón ☰ arriba a la izqu
 - Email y contraseña. Con **Recordarme** la sesión dura 7 días; si no, 8 horas.
 - Después de 5 intentos fallidos la cuenta se bloquea 15 minutos.
 - Si la sesión vence, el sistema te pide ingresar nuevamente y te devuelve a la pantalla donde estabas.
+- **Cerrar sesión** (menú del usuario) invalida la sesión en el servidor: aunque alguien haya copiado el acceso, deja de
+  funcionar.
 - **¿Olvidaste tu contraseña?**: escribí tu email y te llega un enlace para crear una contraseña nueva. El enlace sirve
   una sola vez y vence a los 30 minutos. Por seguridad, el mensaje en pantalla es el mismo aunque el email no esté
   registrado. Al guardar la contraseña nueva la cuenta también se desbloquea.
@@ -61,8 +63,9 @@ El **Panel** muestra una guía de primeros pasos. El orden que conviene seguir e
 Alta de usuarios con su rol (encargado de producción, responsable comercial u otro administrador). La contraseña
 inicial es opcional: si la dejás vacía, el usuario recibe un **email de invitación** para crear su propia contraseña
 (el enlace vence a los 7 días); si la completás, le llega un aviso de que tiene cuenta y la contraseña se la pasás vos.
-Cada uno puede cambiarla después desde **Mi perfil** (menú del usuario, arriba a la derecha). Un usuario dado de baja
-ya no puede ingresar.
+Cada uno puede cambiarla después desde **Mi perfil** (menú del usuario, arriba a la derecha); al cambiarla se cierran
+sus sesiones abiertas en otros dispositivos. Un usuario dado de baja ya no puede ingresar. La lista tiene buscador por
+nombre o email y filtros por rol y estado.
 
 ### 2.3 Insumos
 - **Nuevo insumo**: nombre, categoría, unidad de medida, cómo lo comprás (por ejemplo "Bolsa (50 kg)"), precio de

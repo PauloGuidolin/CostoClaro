@@ -38,10 +38,12 @@ public class AuthServicio {
     private final PasswordEncoder encoder;
     private final JwtService jwt;
     private final CorreoServicio correo;
+    private final ar.com.costoclaro.seguridad.TokenRevocadoRepositorio revocados;
 
     public AuthServicio(EmpresaRepositorio empresas, ParametrosCosteoRepositorio parametros,
                         UsuarioRepositorio usuarios, PasswordEncoder encoder, JwtService jwt, RubroRepositorio rubros,
-                        CorreoServicio correo) {
+                        CorreoServicio correo, ar.com.costoclaro.seguridad.TokenRevocadoRepositorio revocados) {
+        this.revocados = revocados;
         this.correo = correo;
         this.rubros = rubros;
         this.empresas = empresas;
@@ -117,6 +119,16 @@ public class AuthServicio {
         }
         u.registrarIngresoExitoso();
         return new RespuestaSesion(jwt.generar(u, l.recordarme()), UsuarioDto.de(u));
+    }
+
+    /** Historia #4, criterio 5: el token de la sesión que se cierra deja de valer en el servidor. */
+    @Transactional
+    public void salir(String token) {
+        var t = jwt.leer(token);
+        if (t != null && t.jti() != null && !revocados.existsById(t.jti())) {
+            revocados.save(new ar.com.costoclaro.seguridad.TokenRevocado(t.jti(),
+                    java.time.LocalDateTime.ofInstant(t.vence(), java.time.ZoneId.systemDefault())));
+        }
     }
 
     @Transactional(readOnly = true)

@@ -28,9 +28,11 @@ import jakarta.validation.Valid;
 public class UsuarioControlador {
 
     private final UsuarioServicio servicio;
+    private final ar.com.costoclaro.seguridad.JwtService jwt;
 
-    public UsuarioControlador(UsuarioServicio servicio) {
+    public UsuarioControlador(UsuarioServicio servicio, ar.com.costoclaro.seguridad.JwtService jwt) {
         this.servicio = servicio;
+        this.jwt = jwt;
     }
 
     // ---------- Usuarios de la empresa (solo administrador de empresa) ----------
@@ -79,9 +81,12 @@ public class UsuarioControlador {
         return servicio.cambiarResumenAlertas(SesionActual.usuario().id(), datos.activo());
     }
 
+    /** Historia #5, criterio 5: cierra las demás sesiones y devuelve el token nuevo de esta sesión. */
     @PutMapping("/perfil/password")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void cambiarPassword(@Valid @RequestBody CambiarPassword datos) {
-        servicio.cambiarPassword(SesionActual.usuario().id(), datos);
+    public java.util.Map<String, String> cambiarPassword(@Valid @RequestBody CambiarPassword datos,
+                                                         @org.springframework.web.bind.annotation.RequestHeader("Authorization") String autorizacion) {
+        var actual = jwt.leer(autorizacion.substring(7));
+        boolean recordarme = actual != null && java.time.Duration.between(actual.emitido(), actual.vence()).toHours() > 24;
+        return java.util.Map.of("token", servicio.cambiarPassword(SesionActual.usuario().id(), datos, recordarme));
     }
 }

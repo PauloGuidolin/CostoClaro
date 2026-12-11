@@ -22,10 +22,12 @@ public class JwtFiltro extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UsuarioRepositorio usuarios;
+    private final TokenRevocadoRepositorio revocados;
 
-    public JwtFiltro(JwtService jwtService, UsuarioRepositorio usuarios) {
+    public JwtFiltro(JwtService jwtService, UsuarioRepositorio usuarios, TokenRevocadoRepositorio revocados) {
         this.jwtService = jwtService;
         this.usuarios = usuarios;
+        this.revocados = revocados;
     }
 
     @Override
@@ -33,10 +35,14 @@ public class JwtFiltro extends OncePerRequestFilter {
             throws ServletException, IOException {
         String encabezado = request.getHeader("Authorization");
         if (encabezado != null && encabezado.startsWith("Bearer ")) {
-            UsuarioAutenticado usuario = jwtService.validar(encabezado.substring(7));
-            // Un token sigue siendo válido hasta que vence: además se verifica que el usuario no haya sido dado de baja
-            // ni su empresa suspendida, así la suspensión corta el acceso en el momento.
-            if (usuario != null && usuarios.estaHabilitado(usuario.id())) {
+            JwtService.TokenValido token = jwtService.leer(encabezado.substring(7));
+            // Además de la firma y el vencimiento se verifica que el usuario no haya sido dado de baja ni su empresa
+            // suspendida (la suspensión corta el acceso en el momento), que la sesión no se haya cerrado (historia #4,
+            // criterio 5) y que el token no sea anterior a un cambio de contraseña (historia #5, criterio 5).
+            UsuarioAutenticado usuario = token == null ? null : token.usuario();
+            if (usuario != null
+                    && (token.jti() == null || !revocados.existsById(token.jti()))
+                    && usuarios.estaHabilitado(usuario.id(), token.versionSesion())) {
                 var autoridades = List.of(new SimpleGrantedAuthority("ROLE_" + usuario.rol().name()));
                 var auth = new UsernamePasswordAuthenticationToken(usuario, null, autoridades);
                 SecurityContextHolder.getContext().setAuthentication(auth);

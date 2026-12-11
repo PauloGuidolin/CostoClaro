@@ -24,6 +24,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [salioVoluntariamente, setSalioVoluntariamente] = useState(false)
 
   const salir = useCallback((motivo?: string) => {
+    // Historia #4, criterio 5: al cerrar sesión a mano se invalida el token también en el servidor
+    const token = tokenGuardado()
+    if (!motivo && token) {
+      fetch('/api/auth/salir', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {})
+    }
     guardarToken(null)
     setUsuario(null)
     setMensajeSalida(motivo ?? null)

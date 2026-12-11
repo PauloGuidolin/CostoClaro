@@ -1,6 +1,6 @@
 import { Alert, Avatar, Box, Button, Card, FormControlLabel, Snackbar, Switch, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
-import { api, ApiError } from '../api/cliente'
+import { api, ApiError, guardarToken } from '../api/cliente'
 import type { Usuario } from '../api/tipos'
 import { useAuth } from '../auth/AuthContext'
 import Titulo from '../components/Titulo'
@@ -24,7 +24,12 @@ export default function Perfil() {
   const cambiarPassword = async () => {
     setErrores({}); setError(null)
     if (pass.nueva !== pass.repetir) { setErrores({ repetir: 'Las contraseñas no coinciden' }); return }
-    try { await api.put('/perfil/password', { actual: pass.actual, nueva: pass.nueva }); setPass({ actual: '', nueva: '', repetir: '' }); setAviso('Contraseña actualizada') }
+    try {
+      // Criterio 5: el servidor cierra las demás sesiones y devuelve un token nuevo para esta
+      const r = await api.put<{ token: string }>('/perfil/password', { actual: pass.actual, nueva: pass.nueva })
+      guardarToken(r.token)
+      setPass({ actual: '', nueva: '', repetir: '' }); setAviso('Contraseña actualizada. Se cerraron tus sesiones en otros dispositivos.')
+    }
     catch (e) { if (e instanceof ApiError) { setErrores(e.campos); setError(e.message) } }
   }
 
@@ -53,14 +58,21 @@ export default function Perfil() {
           <TextField label="Email" value={datos.email} onChange={(e) => setDatos({ ...datos, email: e.target.value })} error={!!errores.email} helperText={errores.email || ' '} />
           <TextField label="Teléfono" value={datos.telefono} onChange={(e) => setDatos({ ...datos, telefono: e.target.value })} helperText=" " />
           <TextField label="Rol" value={usuario.rolDescripcion} disabled helperText="Solo el administrador de la empresa puede cambiarlo" />
-          <Box sx={{ textAlign: 'right', mt: 1 }}><Button variant="contained" onClick={guardarDatos}>Guardar cambios</Button></Box>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
+            {/* Criterio 7: descarta los cambios no guardados */}
+            <Button onClick={() => { setDatos({ nombre: usuario.nombre, email: usuario.email, telefono: usuario.telefono ?? '' }); setErrores({}); setError(null) }}>Cancelar</Button>
+            <Button variant="contained" onClick={guardarDatos}>Guardar cambios</Button>
+          </Box>
         </Card>
         <Card sx={{ p: 2.5 }}>
           <Typography variant="h6" sx={{ mb: 2 }}>Cambiar contraseña</Typography>
           <TextField label="Contraseña actual" type="password" value={pass.actual} onChange={(e) => setPass({ ...pass, actual: e.target.value })} error={!!errores.actual} helperText={errores.actual || ' '} />
           <TextField label="Nueva contraseña" type="password" value={pass.nueva} onChange={(e) => setPass({ ...pass, nueva: e.target.value })} error={!!errores.nueva} helperText={errores.nueva || 'Mínimo 8 caracteres, con letras y números'} />
           <TextField label="Repetir nueva contraseña" type="password" value={pass.repetir} onChange={(e) => setPass({ ...pass, repetir: e.target.value })} error={!!errores.repetir} helperText={errores.repetir || ' '} />
-          <Box sx={{ textAlign: 'right', mt: 1 }}><Button variant="contained" onClick={cambiarPassword}>Cambiar contraseña</Button></Box>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1 }}>
+            <Button onClick={() => { setPass({ actual: '', nueva: '', repetir: '' }); setErrores({}); setError(null) }}>Cancelar</Button>
+            <Button variant="contained" onClick={cambiarPassword}>Cambiar contraseña</Button>
+          </Box>
         </Card>
         {usuario.rol === 'ADMIN_EMPRESA' && (
           <Card sx={{ p: 2.5 }}>

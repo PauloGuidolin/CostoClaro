@@ -23,10 +23,13 @@ public class ProcesoDiario {
     private final AlertaServicio alertas;
     private final ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento;
     private final ar.com.costoclaro.sectorial.SectorialServicio sectorial;
+    private final ar.com.costoclaro.seguridad.TokenRevocadoRepositorio revocados;
 
     public ProcesoDiario(EmpresaRepositorio empresas, AlertaServicio alertas,
                          ar.com.costoclaro.asesoramiento.AsesoramientoServicio asesoramiento,
-                         ar.com.costoclaro.sectorial.SectorialServicio sectorial) {
+                         ar.com.costoclaro.sectorial.SectorialServicio sectorial,
+                         ar.com.costoclaro.seguridad.TokenRevocadoRepositorio revocados) {
+        this.revocados = revocados;
         this.empresas = empresas;
         this.alertas = alertas;
         this.asesoramiento = asesoramiento;
@@ -41,6 +44,7 @@ public class ProcesoDiario {
     @Scheduled(cron = "${costoclaro.proceso-diario.cron:0 0 6 * * *}")
     public void ejecutar() {
         asesoramiento.vencerAccesos(); // historia #28, criterio 5
+        revocados.borrarVencidos(java.time.LocalDateTime.now()); // tokens de sesiones cerradas que ya vencieron
         int n = 0;
         for (Empresa e : empresas.findAll()) {
             try {

@@ -9,9 +9,13 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findByEmailIgnoreCase(String email);
 
-    /** El usuario sigue activo y, si pertenece a una empresa, la empresa no está suspendida (historia #33, criterio 2). */
-    @org.springframework.data.jpa.repository.Query("select count(u) > 0 from Usuario u left join u.empresa e where u.id = :id and u.activo = true and (e is null or e.activa = true)")
-    boolean estaHabilitado(Long id);
+    /**
+     * El usuario sigue activo, su empresa no está suspendida (historia #33, criterio 2) y el token tiene la versión de
+     * sesión vigente, es decir, es posterior al último cambio de contraseña (historia #5, criterio 5).
+     */
+    @org.springframework.data.jpa.repository.Query("select count(u) > 0 from Usuario u left join u.empresa e where u.id = :id and u.activo = true"
+            + " and (e is null or e.activa = true) and u.versionSesion = :version")
+    boolean estaHabilitado(Long id, int version);
 
     long countByEmpresaId(Long empresaId);
 

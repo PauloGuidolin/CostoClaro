@@ -22,9 +22,11 @@ public class UsuarioServicio {
     private final EmpresaRepositorio empresas;
     private final PasswordEncoder encoder;
     private final EnlacesServicio enlaces;
+    private final ar.com.costoclaro.seguridad.JwtService jwt;
 
     public UsuarioServicio(UsuarioRepositorio usuarios, EmpresaRepositorio empresas, PasswordEncoder encoder,
-                           EnlacesServicio enlaces) {
+                           EnlacesServicio enlaces, ar.com.costoclaro.seguridad.JwtService jwt) {
+        this.jwt = jwt;
         this.enlaces = enlaces;
         this.usuarios = usuarios;
         this.empresas = empresas;
@@ -119,13 +121,19 @@ public class UsuarioServicio {
         return UsuarioDto.de(u);
     }
 
+    /**
+     * Historia #5, criterios 5 y 6. Se cierran todas las sesiones abiertas y se devuelve un token nuevo para que la sesión
+     * actual siga abierta (con la misma duración que tenía: 8 horas o 7 días con "Recordarme").
+     */
     @Transactional
-    public void cambiarPassword(Long usuarioId, CambiarPassword d) {
+    public String cambiarPassword(Long usuarioId, CambiarPassword d, boolean recordarme) {
         Usuario u = usuarios.findById(usuarioId).orElseThrow(() -> ApiException.noEncontrado("Usuario no encontrado"));
         if (!encoder.matches(d.actual(), u.getPasswordHash())) {
             throw ApiException.invalido("La contraseña actual no es correcta");
         }
         u.setPasswordHash(encoder.encode(d.nueva()));
+        u.cerrarSesiones();
+        return jwt.generar(u, recordarme);
     }
 
     private Usuario buscar(Long empresaId, Long id) {

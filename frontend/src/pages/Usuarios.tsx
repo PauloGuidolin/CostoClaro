@@ -1,5 +1,5 @@
 import {
-  Alert, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem,
+  Alert, Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem,
   Snackbar, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip,
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/EditOutlined'
@@ -20,6 +20,10 @@ export default function Usuarios() {
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  // Criterio 1: buscador por nombre o email y filtros por rol y estado
+  const [buscar, setBuscar] = useState('')
+  const [filtroRol, setFiltroRol] = useState('')
+  const [filtroEstado, setFiltroEstado] = useState('')
 
   const cargar = () => api.get<Usuario[]>('/usuarios').then(setLista).catch((e: ApiError) => setError(e.message))
   useEffect(() => { cargar() }, [])
@@ -53,18 +57,39 @@ export default function Usuarios() {
         error={!!errores[c]} helperText={errores[c] || ' '} {...extra} />
     )
 
+  const texto = buscar.trim().toLowerCase()
+  const filtrados = lista.filter((u) =>
+    (!texto || u.nombre.toLowerCase().includes(texto) || u.email.toLowerCase().includes(texto))
+    && (!filtroRol || u.rol === filtroRol)
+    && (!filtroEstado || (filtroEstado === 'activo') === u.activo))
+
   return (
     <>
       <Titulo titulo="Usuarios" subtitulo="Personas de tu empresa con acceso al sistema"
         acciones={<Button variant="contained" onClick={() => { setErrores({}); setError(null); setForm(NUEVO) }}>+ Nuevo usuario</Button>} />
       {error && !form && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr 1fr' }, mb: 2 }}>
+        <TextField size="small" label="Buscar por nombre o email" value={buscar} onChange={(e) => setBuscar(e.target.value)} sx={{ m: 0 }} />
+        <TextField size="small" select label="Rol" value={filtroRol} onChange={(e) => setFiltroRol(e.target.value)} sx={{ m: 0 }}>
+          <MenuItem value="">Todos los roles</MenuItem>
+          {ROLES_EMPRESA.map((r) => <MenuItem key={r.valor} value={r.valor}>{r.nombre}</MenuItem>)}
+        </TextField>
+        <TextField size="small" select label="Estado" value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} sx={{ m: 0 }}>
+          <MenuItem value="">Todos</MenuItem>
+          <MenuItem value="activo">Activos</MenuItem>
+          <MenuItem value="inactivo">Inactivos</MenuItem>
+        </TextField>
+      </Box>
       <Card>
         <Table size="small">
           <TableHead>
             <TableRow><TableCell>Nombre</TableCell><TableCell>Email</TableCell><TableCell>Rol</TableCell><TableCell>Estado</TableCell><TableCell align="center">Acciones</TableCell></TableRow>
           </TableHead>
           <TableBody>
-            {lista.map((u) => (
+            {filtrados.length === 0 && (
+              <TableRow><TableCell colSpan={5} sx={{ textAlign: 'center', color: 'text.secondary', py: 3 }}>No hay usuarios que coincidan con la búsqueda.</TableCell></TableRow>
+            )}
+            {filtrados.map((u) => (
               <TableRow key={u.id} hover>
                 <TableCell sx={{ fontWeight: 600 }}>{u.nombre}</TableCell>
                 <TableCell>{u.email}</TableCell>

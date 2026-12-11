@@ -71,6 +71,13 @@ public class AuthControlador {
         return Map.of("mensaje", "Listo, tu contraseña quedó guardada. Ya podés ingresar.");
     }
 
+    /** Historia #4, criterio 5: cierra la sesión e invalida el token. */
+    @PostMapping("/auth/salir")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void salir(@org.springframework.web.bind.annotation.RequestHeader("Authorization") String autorizacion) {
+        servicio.salir(autorizacion.substring(7));
+    }
+
     @GetMapping("/auth/yo")
     public UsuarioDto yo() {
         return servicio.yo(SesionActual.usuario().id());

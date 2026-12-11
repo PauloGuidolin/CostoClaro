@@ -76,4 +76,35 @@ class SeguridadIT extends PruebaIntegracion {
         assertEquals(403, get("/api/admin/empresas", maria).estado());
         assertEquals(200, get("/api/empresa", maria).estado());
     }
+
+    /** Historia #4, criterio 5: el token de una sesión cerrada ya no sirve, aunque no haya vencido. */
+    @Test
+    void cerrarSesionInvalidaElToken() throws Exception {
+        String email = "salir-" + System.nanoTime() + "@test.com";
+        registrarEmpresa("Empresa Salir", cuit(3078000001L), email);
+        String token = ingresar(email, "Prueba1234");
+        String otro = ingresar(email, "Prueba1234");
+        assertEquals(200, get("/api/auth/yo", token).estado());
+        assertEquals(204, post("/api/auth/salir", token, null).estado());
+        assertEquals(401, get("/api/auth/yo", token).estado());
+        // Las otras sesiones del mismo usuario siguen abiertas
+        assertEquals(200, get("/api/auth/yo", otro).estado());
+    }
+
+    /** Historia #5, criterio 5: al cambiar la contraseña se cierran las demás sesiones y la actual sigue abierta. */
+    @Test
+    void cambiarContrasenaCierraLasDemasSesiones() throws Exception {
+        String email = "cambio-" + System.nanoTime() + "@test.com";
+        registrarEmpresa("Empresa Cambio", cuit(3079000001L), email);
+        String esta = ingresar(email, "Prueba1234");
+        String otra = ingresar(email, "Prueba1234");
+        Respuesta r = put("/api/perfil/password", esta, java.util.Map.of("actual", "Prueba1234", "nueva", "Cambiada1234"));
+        assertEquals(200, r.estado(), r.cuerpo().toString());
+        String nuevo = r.texto("token");
+        assertEquals(401, get("/api/auth/yo", otra).estado(), "la otra sesión se cierra");
+        assertEquals(401, get("/api/auth/yo", esta).estado(), "el token anterior de esta sesión también");
+        assertEquals(200, get("/api/auth/yo", nuevo).estado(), "con el token nuevo la sesión sigue abierta");
+        assertEquals(400, put("/api/perfil/password", nuevo, java.util.Map.of("actual", "Prueba1234", "nueva", "Otra12345")).estado(),
+                "la contraseña actual ya no es la anterior");
+    }
 }

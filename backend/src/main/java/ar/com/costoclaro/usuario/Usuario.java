@@ -66,6 +66,10 @@ public class Usuario {
     @Column(name = "resumen_alertas", nullable = false)
     private boolean resumenAlertas = false;
 
+    /** Historia #5, criterio 5: solo valen los tokens emitidos con esta versión. */
+    @Column(name = "version_sesion", nullable = false)
+    private int versionSesion = 0;
+
     public boolean estaBloqueado() {
         return bloqueadoHasta != null && bloqueadoHasta.isAfter(LocalDateTime.now());
     }
@@ -107,5 +111,11 @@ public class Usuario {
     public LocalDateTime getBloqueadoHasta() { return bloqueadoHasta; }
     public LocalDateTime getFechaAlta() { return fechaAlta; }
     public boolean isResumenAlertas() { return resumenAlertas; }
+    public int getVersionSesion() { return versionSesion; }
+
+    /** Cierra todas las sesiones abiertas: los tokens emitidos hasta ahora dejan de valer. */
+    public void cerrarSesiones() {
+        versionSesion++;
+    }
     public void setResumenAlertas(boolean resumenAlertas) { this.resumenAlertas = resumenAlertas; }
 }

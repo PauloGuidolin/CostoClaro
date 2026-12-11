@@ -101,13 +101,14 @@ public class EnlacesServicio {
         return new DatosEnlace(t.getTipo(), t.getUsuario().getNombre(), t.getUsuario().getEmail());
     }
 
-    /** Criterio 7: guarda la contraseña nueva, invalida el enlace y desbloquea la cuenta. */
+    /** Criterio 7: guarda la contraseña nueva, invalida el enlace, desbloquea la cuenta y cierra las sesiones abiertas. */
     @Transactional
     public void restablecer(String token, String password) {
         TokenUsuario t = vigente(token);
         Usuario u = t.getUsuario();
         u.setPasswordHash(encoder.encode(password));
         u.registrarIngresoExitoso();
+        u.cerrarSesiones(); // si alguien tenía la sesión abierta con la contraseña anterior, se corta
         t.usar();
         // Cualquier otro enlace pendiente de la cuenta deja de servir
         tokens.anular(u.getId(), Tipo.RECUPERACION, LocalDateTime.now());
