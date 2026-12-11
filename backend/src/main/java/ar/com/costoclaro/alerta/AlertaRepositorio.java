@@ -18,6 +18,9 @@ public interface AlertaRepositorio extends JpaRepository<Alerta, Long> {
 
     List<Alerta> findTop5ByEmpresaIdAndEstadoOrderByFechaDescIdDesc(Long empresaId, EstadoAlerta estado);
 
+    /** Historia #26, criterio 7: alertas abiertas creadas desde una fecha, para el resumen diario por email. */
+    List<Alerta> findByEmpresaIdAndFechaAfterAndEstadoNotOrderByFechaDescIdDesc(Long empresaId, java.time.LocalDateTime desde, EstadoAlerta estado);
+
     java.util.Optional<Alerta> findByIdAndEmpresaId(Long id, Long empresaId);
 
     @Modifying

@@ -34,4 +34,19 @@ public final class AuthDtos {
 
     public record RespuestaSesion(String token, UsuarioDto usuario) {
     }
+
+    /** Historia #3, criterio 6. */
+    public record PedidoRecuperacion(
+            @NotBlank(message = "Este campo es obligatorio") @Email(message = "El email no es válido") String email) {
+    }
+
+    public record Enlace(@NotBlank(message = "El enlace no es válido") String token) {
+    }
+
+    /** Historia #3, criterio 7 (también para crear la contraseña desde una invitación). */
+    public record NuevaPassword(
+            @NotBlank(message = "El enlace no es válido") String token,
+            @NotBlank(message = "Este campo es obligatorio")
+            @Pattern(regexp = UsuarioDtos.REGEX_PASSWORD, message = UsuarioDtos.MSJ_PASSWORD) String password) {
+    }
 }

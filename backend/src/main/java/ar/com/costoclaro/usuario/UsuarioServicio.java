@@ -21,8 +21,11 @@ public class UsuarioServicio {
     private final UsuarioRepositorio usuarios;
     private final EmpresaRepositorio empresas;
     private final PasswordEncoder encoder;
+    private final EnlacesServicio enlaces;
 
-    public UsuarioServicio(UsuarioRepositorio usuarios, EmpresaRepositorio empresas, PasswordEncoder encoder) {
+    public UsuarioServicio(UsuarioRepositorio usuarios, EmpresaRepositorio empresas, PasswordEncoder encoder,
+                           EnlacesServicio enlaces) {
+        this.enlaces = enlaces;
         this.usuarios = usuarios;
         this.empresas = empresas;
         this.encoder = encoder;
@@ -33,7 +36,7 @@ public class UsuarioServicio {
         return usuarios.findByEmpresaIdOrderByNombre(empresaId).stream().map(UsuarioDto::de).toList();
     }
 
-    /** TODO (Sprint 9): enviar email para que el usuario cree su propia contraseña. */
+    /** Criterio 2 de #7: sin contraseña inicial, el usuario recibe un email para crear la suya. */
     @Transactional
     public UsuarioDto crear(Long empresaId, CrearUsuario d) {
         validarRolDeEmpresa(d.rol());
@@ -47,8 +50,15 @@ public class UsuarioServicio {
         u.setEmail(email);
         u.setTelefono(d.telefono());
         u.setRol(d.rol());
-        u.setPasswordHash(encoder.encode(d.passwordInicial()));
+        boolean conPassword = d.passwordInicial() != null && !d.passwordInicial().isBlank();
+        u.setPasswordHash(encoder.encode(conPassword ? d.passwordInicial() : java.util.UUID.randomUUID().toString()));
         usuarios.save(u);
+        String empresa = empresas.findById(empresaId).map(e -> e.getRazonSocial()).orElse(null);
+        if (conPassword) {
+            enlaces.avisarCuentaCreada(u, empresa);
+        } else {
+            enlaces.invitar(u, empresa);
+        }
         return UsuarioDto.de(usuarios.findById(u.getId()).orElseThrow());
     }
 
@@ -95,6 +105,17 @@ public class UsuarioServicio {
         u.setNombre(d.nombre().trim());
         u.setEmail(email);
         u.setTelefono(d.telefono());
+        return UsuarioDto.de(u);
+    }
+
+    /** Historia #26, criterio 7: solo el administrador de empresa recibe el resumen diario de alertas. */
+    @Transactional
+    public UsuarioDto cambiarResumenAlertas(Long usuarioId, boolean activo) {
+        Usuario u = usuarios.findById(usuarioId).orElseThrow(() -> ApiException.noEncontrado("Usuario no encontrado"));
+        if (activo && u.getRol() != Rol.ADMIN_EMPRESA) {
+            throw ApiException.prohibido("El resumen de alertas por email es para el administrador de la empresa");
+        }
+        u.setResumenAlertas(activo);
         return UsuarioDto.de(u);
     }
 

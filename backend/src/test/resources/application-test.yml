@@ -11,3 +11,5 @@ costoclaro:
     cron: "-"
   proceso-diario:
     cron: "-"
+  resumen-alertas:
+    cron: "-"

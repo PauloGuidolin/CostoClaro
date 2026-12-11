@@ -11,7 +11,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ar.com.costoclaro.auth.AuthDtos.Enlace;
 import ar.com.costoclaro.auth.AuthDtos.Login;
+import ar.com.costoclaro.auth.AuthDtos.NuevaPassword;
+import ar.com.costoclaro.auth.AuthDtos.PedidoRecuperacion;
+import ar.com.costoclaro.usuario.EnlacesServicio;
+import ar.com.costoclaro.usuario.EnlacesServicio.DatosEnlace;
 import ar.com.costoclaro.auth.AuthDtos.Registro;
 import ar.com.costoclaro.auth.AuthDtos.RespuestaSesion;
 import ar.com.costoclaro.admin.RubroRepositorio;
@@ -26,8 +31,10 @@ public class AuthControlador {
     private final AuthServicio servicio;
 
     private final RubroRepositorio rubros;
+    private final EnlacesServicio enlaces;
 
-    public AuthControlador(AuthServicio servicio, RubroRepositorio rubros) {
+    public AuthControlador(AuthServicio servicio, RubroRepositorio rubros, EnlacesServicio enlaces) {
+        this.enlaces = enlaces;
         this.servicio = servicio;
         this.rubros = rubros;
     }
@@ -41,6 +48,27 @@ public class AuthControlador {
     @PostMapping("/auth/login")
     public RespuestaSesion login(@Valid @RequestBody Login datos) {
         return servicio.ingresar(datos);
+    }
+
+    /** Historia #3, criterio 6: siempre responde lo mismo, exista o no el email. */
+    @PostMapping("/auth/recuperar")
+    public Map<String, String> recuperar(@Valid @RequestBody PedidoRecuperacion datos) {
+        enlaces.solicitarRecuperacion(datos.email());
+        return Map.of("mensaje", "Si el email está registrado, vas a recibir un enlace válido por "
+                + EnlacesServicio.MINUTOS_RECUPERACION + " minutos para crear una contraseña nueva.");
+    }
+
+    /** Verifica un enlace de recuperación o de invitación antes de mostrar el formulario. */
+    @PostMapping("/auth/enlace")
+    public DatosEnlace enlace(@Valid @RequestBody Enlace datos) {
+        return enlaces.consultar(datos.token());
+    }
+
+    /** Historia #3, criterio 7. */
+    @PostMapping("/auth/restablecer")
+    public Map<String, String> restablecer(@Valid @RequestBody NuevaPassword datos) {
+        enlaces.restablecer(datos.token(), datos.password());
+        return Map.of("mensaje", "Listo, tu contraseña quedó guardada. Ya podés ingresar.");
     }
 
     @GetMapping("/auth/yo")

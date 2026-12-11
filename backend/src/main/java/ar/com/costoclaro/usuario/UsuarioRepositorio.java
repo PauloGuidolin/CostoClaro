@@ -23,6 +23,9 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    /** Historia #26, criterio 7: administradores que eligieron recibir el resumen diario de alertas. */
+    List<Usuario> findByRolAndActivoTrueAndResumenAlertasTrue(Rol rol);
+
 
     List<Usuario> findByEmpresaIdOrderByNombre(Long empresaId);
 

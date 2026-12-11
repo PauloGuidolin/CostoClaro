@@ -1,4 +1,4 @@
-import { Alert, Avatar, Box, Button, Card, Snackbar, TextField, Typography } from '@mui/material'
+import { Alert, Avatar, Box, Button, Card, FormControlLabel, Snackbar, Switch, TextField, Typography } from '@mui/material'
 import { useState } from 'react'
 import { api, ApiError } from '../api/cliente'
 import type { Usuario } from '../api/tipos'
@@ -28,6 +28,14 @@ export default function Perfil() {
     catch (e) { if (e instanceof ApiError) { setErrores(e.campos); setError(e.message) } }
   }
 
+  const cambiarResumen = async (activo: boolean) => {
+    setError(null)
+    try {
+      actualizarUsuario(await api.put<Usuario>('/perfil/resumen-alertas', { activo }))
+      setAviso(activo ? 'Vas a recibir el resumen de alertas todas las mañanas' : 'Resumen de alertas desactivado')
+    } catch (e) { if (e instanceof ApiError) setError(e.message) }
+  }
+
   return (
     <>
       <Titulo titulo="Mi perfil" />
@@ -54,6 +62,19 @@ export default function Perfil() {
           <TextField label="Repetir nueva contraseña" type="password" value={pass.repetir} onChange={(e) => setPass({ ...pass, repetir: e.target.value })} error={!!errores.repetir} helperText={errores.repetir || ' '} />
           <Box sx={{ textAlign: 'right', mt: 1 }}><Button variant="contained" onClick={cambiarPassword}>Cambiar contraseña</Button></Box>
         </Card>
+        {usuario.rol === 'ADMIN_EMPRESA' && (
+          <Card sx={{ p: 2.5 }}>
+            <Typography variant="h6" sx={{ mb: 1 }}>Avisos por email</Typography>
+            <FormControlLabel
+              control={<Switch checked={usuario.resumenAlertas} onChange={(e) => cambiarResumen(e.target.checked)} />}
+              label="Recibir un resumen diario con las alertas nuevas"
+            />
+            <Typography variant="body2" color="text.secondary">
+              Todas las mañanas te mandamos a {usuario.email} las alertas de margen, de precios desactualizados y de
+              asesoramiento del último día. Si no hay alertas nuevas, no te llega nada.
+            </Typography>
+          </Card>
+        )}
       </Box>
       <Snackbar open={!!aviso} autoHideDuration={3000} onClose={() => setAviso(null)} message={aviso} />
     </>

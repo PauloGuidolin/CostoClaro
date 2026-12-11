@@ -38,6 +38,8 @@ import Reportes from './pages/Reportes'
 import Simulador from './pages/Simulador'
 import Unidades from './pages/Unidades'
 import Usuarios from './pages/Usuarios'
+import Recuperar from './pages/Recuperar'
+import Restablecer from './pages/Restablecer'
 
 const EMPRESA: Rol[] = ['ADMIN_EMPRESA', 'ENCARGADO_PRODUCCION', 'RESPONSABLE_COMERCIAL']
 
@@ -51,6 +53,8 @@ export default function App() {
       <Route path="/" element={<Inicio />} />
       <Route path="/ingresar" element={<Ingresar />} />
       <Route path="/registro" element={<Registro />} />
+      <Route path="/recuperar" element={<Recuperar />} />
+      <Route path="/restablecer" element={<Restablecer />} />
 
       <Route element={<Protegida><Layout /></Protegida>}>
         <Route path="/perfil" element={<Perfil />} />

@@ -1,5 +1,9 @@
 package ar.com.costoclaro.auth;
 
+import ar.com.costoclaro.comun.CorreoServicio;
+import ar.com.costoclaro.comun.CorreoServicio.Boton;
+import ar.com.costoclaro.comun.CorreoServicio.Correo;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,9 +37,12 @@ public class AuthServicio {
     private final UsuarioRepositorio usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final CorreoServicio correo;
 
     public AuthServicio(EmpresaRepositorio empresas, ParametrosCosteoRepositorio parametros,
-                        UsuarioRepositorio usuarios, PasswordEncoder encoder, JwtService jwt, RubroRepositorio rubros) {
+                        UsuarioRepositorio usuarios, PasswordEncoder encoder, JwtService jwt, RubroRepositorio rubros,
+                        CorreoServicio correo) {
+        this.correo = correo;
         this.rubros = rubros;
         this.empresas = empresas;
         this.parametros = parametros;
@@ -79,6 +86,12 @@ public class AuthServicio {
         u.setPasswordHash(encoder.encode(r.password()));
         usuarios.save(u);
 
+        // Criterio 6: email de bienvenida
+        correo.enviar(new Correo(email, "¡Bienvenido/a a CostoClaro!", "Hola, " + u.getNombre() + ":",
+                java.util.List.of("Ya creamos la cuenta de " + e.getRazonSocial() + " en CostoClaro. Tu usuario es " + email + ".",
+                        "Para empezar, revisá los parámetros de costeo de tu empresa y cargá tus insumos, la mano de obra "
+                                + "y los gastos fijos. Con eso ya podés armar la ficha técnica de tu primer producto y conocer su costo real."),
+                new Boton("Ingresar a CostoClaro", correo.enlace("/ingresar")), null));
         return new RespuestaSesion(jwt.generar(u, false), UsuarioDto.de(u));
     }
 

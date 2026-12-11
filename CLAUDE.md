@@ -115,8 +115,19 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
 Ya no quedan secciones `Proximamente`: `PENDIENTES` en `src/App.tsx` está vacío (se puede reutilizar si se agrega una
 sección planificada; al implementarla, marcar `disponible: true` en `src/components/Layout.tsx`).
 
+## Después del Sprint 9 (migraciones V11–V12)
+- Auditoría (`auditoria/`, tabla `auditoria`): `AuditoriaServicio.registrar(...)`/`registrarCambios(...)` guarda usuario,
+  fecha, valor anterior y nuevo. Hoy se registran los parámetros de costeo (`EmpresaServicio`) y los ingredientes de las
+  recetas (`ProductoServicio.guardarIngredientes`). Se ve en Mi empresa → Registro de cambios (solo `ADMIN_EMPRESA`).
+- Emails (`comun/CorreoServicio`, spring-boot-starter-mail): se envían después del commit y en segundo plano. Sin
+  `SPRING_MAIL_HOST` no se envían: el contenido (con los enlaces) va al log, así se prueba en desarrollo. Los enlaces usan
+  `costoclaro.url-publica` (`URL_PUBLICA`). En Docker: variables `SMTP_*` del `.env`.
+  - `usuario/EnlacesServicio` + tabla `token_usuario` (solo el hash SHA-256): recuperación de contraseña (#3, 30 min,
+    `/api/auth/recuperar|enlace|restablecer`, páginas `/recuperar` y `/restablecer?token=`) e invitación (7 días) cuando se
+    crea un usuario (#7) o asesor (#33) sin contraseña inicial.
+  - Bienvenida al registrarse (#2), aviso al asesor al compartirle un acceso (#28) y resumen diario de alertas (#26,
+    `alerta/ResumenAlertas`, 7:30, `usuario.resumen_alertas`, se activa en Mi perfil).
+  - En las pruebas, `CorreosIT` espía `CorreoServicio` con `@MockitoSpyBean` para ver qué se habría enviado.
+
 ## Pendientes conocidos
-- Recuperación de contraseña por email (historia #3, criterios 6–7): requiere configurar envío de emails.
-- Alta de usuarios y de asesores: hoy se define una contraseña inicial; la propuesta prevé un email de invitación.
-- Auditoría de cambios de parámetros (TODO en `EmpresaServicio`).
-- Resumen diario de alertas por email (historia #26, criterio 7): requiere configurar envío de emails, igual que #3.
+- Auditoría de otros cambios (mano de obra de la receta, presentaciones): hoy solo parámetros e ingredientes.

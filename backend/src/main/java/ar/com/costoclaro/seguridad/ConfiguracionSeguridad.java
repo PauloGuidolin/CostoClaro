@@ -39,7 +39,8 @@ public class ConfiguracionSeguridad {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/registro", "/api/auth/login", "/api/rubros", "/api/salud").permitAll()
+                .requestMatchers("/api/auth/registro", "/api/auth/login", "/api/auth/recuperar", "/api/auth/enlace",
+                        "/api/auth/restablecer", "/api/rubros", "/api/salud").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyRequest().authenticated())

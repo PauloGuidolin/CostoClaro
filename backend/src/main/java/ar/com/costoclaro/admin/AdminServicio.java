@@ -31,9 +31,12 @@ public class AdminServicio {
     private final RubroRepositorio rubros;
     private final PasswordEncoder encoder;
     private final ar.com.costoclaro.asesoramiento.AccesoAsesorRepositorio accesos;
+    private final ar.com.costoclaro.usuario.EnlacesServicio enlaces;
 
     public AdminServicio(EmpresaRepositorio empresas, UsuarioRepositorio usuarios, RubroRepositorio rubros, PasswordEncoder encoder,
-                         ar.com.costoclaro.asesoramiento.AccesoAsesorRepositorio accesos) {
+                         ar.com.costoclaro.asesoramiento.AccesoAsesorRepositorio accesos,
+                         ar.com.costoclaro.usuario.EnlacesServicio enlaces) {
+        this.enlaces = enlaces;
         this.accesos = accesos;
         this.empresas = empresas;
         this.usuarios = usuarios;
@@ -84,15 +87,20 @@ public class AdminServicio {
         if (usuarios.existsByEmailIgnoreCase(email)) {
             throw ApiException.campos(Map.of("email", "Ya existe un usuario con ese email"));
         }
-        if (d.passwordInicial() == null || d.passwordInicial().isBlank()) {
-            throw ApiException.campos(Map.of("passwordInicial", "Este campo es obligatorio"));
-        }
+        boolean conPassword = d.passwordInicial() != null && !d.passwordInicial().isBlank();
         Usuario u = new Usuario();
         u.setRol(Rol.ASESOR);
         u.setEmail(email);
-        u.setPasswordHash(encoder.encode(d.passwordInicial()));
+        u.setPasswordHash(encoder.encode(conPassword ? d.passwordInicial() : java.util.UUID.randomUUID().toString()));
         copiar(u, d);
-        return asesor(usuarios.save(u));
+        usuarios.save(u);
+        // Criterio 4 de #33: sin contraseña inicial, el asesor recibe un email para crear la suya
+        if (conPassword) {
+            enlaces.avisarCuentaCreada(u, u.getOrganismo());
+        } else {
+            enlaces.invitar(u, u.getOrganismo());
+        }
+        return asesor(u);
     }
 
     @Transactional

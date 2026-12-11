@@ -23,12 +23,15 @@ corresponden. En el celular, el menú se abre con el botón ☰ arriba a la izqu
 1. En la portada, tocá **Registrar empresa**.
 2. Completá razón social, CUIT (se verifica el dígito), rubro, localidad, tu nombre, email y una contraseña
    (mínimo 8 caracteres, con al menos una letra y un número). Aceptá los términos.
-3. Al terminar ingresás directamente como **administrador de la empresa**.
+3. Al terminar ingresás directamente como **administrador de la empresa** y te llega un email de bienvenida.
 
 ### 1.2 Ingresar
 - Email y contraseña. Con **Recordarme** la sesión dura 7 días; si no, 8 horas.
 - Después de 5 intentos fallidos la cuenta se bloquea 15 minutos.
 - Si la sesión vence, el sistema te pide ingresar nuevamente y te devuelve a la pantalla donde estabas.
+- **¿Olvidaste tu contraseña?**: escribí tu email y te llega un enlace para crear una contraseña nueva. El enlace sirve
+  una sola vez y vence a los 30 minutos. Por seguridad, el mensaje en pantalla es el mismo aunque el email no esté
+  registrado. Al guardar la contraseña nueva la cuenta también se desbloquea.
 
 ### 1.3 Orden recomendado para cargar los datos
 El **Panel** muestra una guía de primeros pasos. El orden que conviene seguir es:
@@ -55,9 +58,11 @@ El **Panel** muestra una guía de primeros pasos. El orden que conviene seguir e
   modificar ni borrar.
 
 ### 2.2 Usuarios
-Alta de usuarios con su rol (encargado de producción, responsable comercial u otro administrador) y una contraseña
-inicial que el usuario puede cambiar desde **Mi perfil** (menú del usuario, arriba a la derecha). Un usuario dado de
-baja ya no puede ingresar.
+Alta de usuarios con su rol (encargado de producción, responsable comercial u otro administrador). La contraseña
+inicial es opcional: si la dejás vacía, el usuario recibe un **email de invitación** para crear su propia contraseña
+(el enlace vence a los 7 días); si la completás, le llega un aviso de que tiene cuenta y la contraseña se la pasás vos.
+Cada uno puede cambiarla después desde **Mi perfil** (menú del usuario, arriba a la derecha). Un usuario dado de baja
+ya no puede ingresar.
 
 ### 2.3 Insumos
 - **Nuevo insumo**: nombre, categoría, unidad de medida, cómo lo comprás (por ejemplo "Bolsa (50 kg)"), precio de
@@ -111,6 +116,8 @@ composición del costo, desglose por lote y por unidad, insumos con precio desac
   mayores aumentos de los últimos 30 días. Cada indicador lleva a la lista filtrada.
 - **Alertas** (campana arriba a la derecha): margen bajo el mínimo, precios desactualizados y novedades del
   asesoramiento. Se resuelven solas cuando el problema se corrige.
+- **Resumen por email**: en **Mi perfil → Avisos por email** el administrador puede activar un resumen diario. Todas las
+  mañanas recibe las alertas nuevas del último día; si no hay ninguna, no le llega nada.
 
 ### 2.10 Simulador y reportes
 - **Simulador**: "¿qué pasa si el azúcar sube 20 % y la luz 15 %?". Muestra el costo y el margen de cada producto con
@@ -130,7 +137,7 @@ merma por tipo de producto, energía por kg, peso del envase, peso de la mano de
 
 ### 2.12 Asesoramiento e intervenciones
 - **Asesoramiento**: compartí tus costos con un asesor del INTI. Elegís el asesor, a qué tiene acceso (toda la empresa
-  o algunos productos) y hasta qué fecha. Podés revocar el acceso cuando quieras. Las observaciones que deja el asesor
+  o algunos productos) y hasta qué fecha; el asesor recibe un email con el aviso. Podés revocar el acceso cuando quieras. Las observaciones que deja el asesor
   llegan como alertas; cuando las resolvés, marcalas como **atendidas**.
 - **Intervenciones**: las asistencias técnicas que registró el asesor y su **impacto**, es decir, cuánto bajó el costo
   de los productos desde la línea de base. Para estimar el ahorro anual, cargá el **volumen anual** en la hoja de costos
@@ -167,7 +174,8 @@ Consulta insumos, productos y hojas de costos. Fija precios (2.8) y usa el simul
 ## 6. Administrador del sistema
 - **Empresas**: resumen de cada empresa (CUIT, rubro, localidad, usuarios y fecha de alta) sin ver sus costos. **Suspender** corta
   el acceso de todos sus usuarios en el momento; **Reactivar** lo devuelve.
-- **Asesores**: alta de asesores del INTI con organismo, especialidad y contraseña inicial. Al dar de baja un asesor se
+- **Asesores**: alta de asesores del INTI con organismo y especialidad. Si no le ponés contraseña inicial, el asesor
+  recibe un email para crear la suya. Al dar de baja un asesor se
   revocan sus accesos a las empresas.
 - **Rubros**: los que se ofrecen al registrar una empresa.
 - **Tipos de producto**: catálogo común (por ejemplo "Duraznos en almíbar") que usan la comparativa y los indicadores
@@ -189,8 +197,12 @@ No. Cada empresa ve solo sus datos. Un asesor ve solo lo que vos le compartís y
 indicadores del sector son anónimos y nunca se muestran con menos de 5 empresas.
 
 **Me bloqueé por intentos fallidos.**
-Esperá 15 minutos y volvé a intentar. Si no recordás la contraseña, pedile al administrador de tu empresa que te
-asigne una nueva desde *Usuarios*.
+Esperá 15 minutos y volvé a intentar, o usá **¿Olvidaste tu contraseña?** en la pantalla de ingreso: al crear una
+contraseña nueva la cuenta se desbloquea en el momento.
+
+**No me llegan los emails.**
+Revisá la carpeta de correo no deseado. Si tampoco están ahí, puede que el servidor no tenga configurado el envío de
+emails: avisale a quien administra la instalación (ver el anexo).
 
 ---
 
@@ -199,10 +211,15 @@ asigne una nueva desde *Usuarios*.
 1. Instalar Docker Desktop (Windows/Mac) o Docker Engine (Linux).
 2. En la carpeta del proyecto, copiar `.env.example` como `.env` y completar: contraseña de la base, clave JWT (32
    caracteres o más), email y contraseña del primer administrador del sistema.
-3. Ejecutar `docker compose up -d --build`.
-4. Abrir `http://localhost` (o la dirección del servidor). La documentación de la API está en `/swagger-ui.html`.
-5. Copias de seguridad: se guardan todos los días en la carpeta `respaldos/` y se conservan 30 días. Para restaurar
+3. Para que se envíen los emails (recuperación de contraseña, invitaciones y resumen de alertas), completar en `.env`
+   `URL_PUBLICA` (la dirección con la que se entra a la aplicación) y los datos `SMTP_…` del servidor de correo. Con
+   Gmail: `SMTP_HOST=smtp.gmail.com`, `SMTP_PUERTO=587`, la cuenta en `SMTP_USUARIO` y una *contraseña de aplicación*
+   (Cuenta de Google → Seguridad → Contraseñas de aplicaciones) en `SMTP_PASSWORD`. Sin estos datos el sistema funciona
+   igual, pero los emails solo se escriben en el log del backend.
+4. Ejecutar `docker compose up -d --build`.
+5. Abrir `http://localhost` (o la dirección del servidor). La documentación de la API está en `/swagger-ui.html`.
+6. Copias de seguridad: se guardan todos los días en la carpeta `respaldos/` y se conservan 30 días. Para restaurar
    una copia:
    `gunzip -c respaldos/costoclaro-AAAA-MM-DD.sql.gz | docker compose exec -T db mysql -uroot -p<clave> costoclaro`.
-6. Con un dominio propio y HTTPS: completar `DOMINIO` en `.env`, poner `PUERTO_WEB=8081` y ejecutar
+7. Con un dominio propio y HTTPS: completar `DOMINIO` en `.env`, poner `PUERTO_WEB=8081` y ejecutar
    `docker compose --profile https up -d --build`. El certificado se obtiene y se renueva solo.

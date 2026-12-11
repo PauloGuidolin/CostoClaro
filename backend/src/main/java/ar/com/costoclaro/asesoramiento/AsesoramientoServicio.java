@@ -55,10 +55,13 @@ public class AsesoramientoServicio {
     private final ProductoRepositorio productos;
     private final ProductoServicio productoServicio;
     private final AlertaServicio alertas;
+    private final ar.com.costoclaro.comun.CorreoServicio correo;
 
     public AsesoramientoServicio(AccesoAsesorRepositorio accesos, ObservacionRepositorio observaciones, UsuarioRepositorio usuarios,
                                  EmpresaRepositorio empresas, CategoriaProductoRepositorio categorias, ProductoRepositorio productos,
-                                 ProductoServicio productoServicio, AlertaServicio alertas) {
+                                 ProductoServicio productoServicio, AlertaServicio alertas,
+                                 ar.com.costoclaro.comun.CorreoServicio correo) {
+        this.correo = correo;
         this.accesos = accesos;
         this.observaciones = observaciones;
         this.usuarios = usuarios;
@@ -107,8 +110,22 @@ public class AsesoramientoServicio {
             throw ApiException.conflicto(asesor.getNombre() + " ya tiene un acceso activo. Revocalo si querés cambiar el alcance o la vigencia.");
         }
         AccesoAsesor a = accesos.save(new AccesoAsesor(empresaId, asesor.getId(), d.categoriaId(), d.vigencia(), d.incluyeGastos(), usuarioId));
-        // TODO: criterio 3 de #28, avisarle por email al asesor cuando se configure el envío de emails.
+        avisarAcceso(asesor, empresaId, d);
         return dto(a);
+    }
+
+    /** Criterio 3 de #28: el asesor recibe un email y la empresa aparece en "Mis empresas". */
+    private void avisarAcceso(Usuario asesor, Long empresaId, CompartirAcceso d) {
+        String empresa = empresas.findById(empresaId).map(e -> e.getRazonSocial()).orElse("Una empresa");
+        String alcance = d.categoriaId() == null ? "todos los productos"
+                : "los productos de la categoría " + categorias.findById(d.categoriaId()).map(c -> c.getNombre()).orElse("elegida");
+        correo.enviar(new ar.com.costoclaro.comun.CorreoServicio.Correo(asesor.getEmail(),
+                empresa + " te compartió su información en CostoClaro", "Hola, " + asesor.getNombre() + ":",
+                java.util.List.of(empresa + " te dio acceso de solo lectura a " + alcance
+                                + (d.incluyeGastos() ? ", incluidos los gastos fijos" : "") + ".",
+                        "El acceso está vigente hasta el " + d.vigencia().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                + ". Ya aparece en tu página \"Mis empresas\"."),
+                new ar.com.costoclaro.comun.CorreoServicio.Boton("Ver la empresa", correo.enlace("/asesor/empresas/" + empresaId)), null));
     }
 
     /** Criterio 4 de #28: el asesor deja de ver la información en el momento. */

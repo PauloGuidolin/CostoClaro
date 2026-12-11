@@ -21,6 +21,7 @@ export interface Usuario {
   activo: boolean
   empresaId: number | null
   empresaNombre: string | null
+  resumenAlertas: boolean
 }
 
 export interface RespuestaSesion {

@@ -24,6 +24,16 @@ spring:
     locations: classpath:db/migration
   jackson:
     time-zone: America/Argentina/Buenos_Aires
+  # Envío de emails por SMTP. El servidor se define con las variables SPRING_MAIL_HOST, SPRING_MAIL_PORT,
+  # SPRING_MAIL_USERNAME y SPRING_MAIL_PASSWORD (o en application-local.yml). Sin servidor, los emails
+  # no se envían: se escriben en el log (útil para probar los enlaces en desarrollo).
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
 
 server:
   port: ${PORT:8080}
@@ -38,6 +48,10 @@ costoclaro:
     dias-recordarme: 7
   cors:
     origenes: ${CORS_ORIGENES:http://localhost:5173}
+  correo:
+    remitente: ${MAIL_REMITENTE:CostoClaro <no-responder@costoclaro.com.ar>}
+  # Dirección pública de la aplicación web, para armar los enlaces de los emails.
+  url-publica: ${URL_PUBLICA:http://localhost:5173}
   # Primer administrador del sistema en una instalación nueva (ver AdministradorInicial).
   admin-inicial:
     email: ${ADMIN_EMAIL:}

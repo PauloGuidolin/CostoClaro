@@ -36,14 +36,15 @@ export default function AdminAsesores() {
     if (!form.nombre.trim()) faltan.nombre = 'Este campo es obligatorio'
     if (!form.email.trim()) faltan.email = 'Este campo es obligatorio'
     if (!form.organismo.trim()) faltan.organismo = 'Este campo es obligatorio'
-    if (!form.id && !form.passwordInicial) faltan.passwordInicial = 'Este campo es obligatorio'
     if (Object.keys(faltan).length) { setErrores(faltan); return }
     setErrores({}); setErrorForm(null)
     const cuerpo = { ...form, passwordInicial: form.passwordInicial || null }
     try {
       if (form.id) await api.put(`/admin/asesores/${form.id}`, cuerpo)
       else await api.post('/admin/asesores', cuerpo)
-      setAviso(form.id ? 'Asesor actualizado' : 'Asesor creado: ya puede ingresar con su email y la contraseña inicial')
+      setAviso(form.id ? 'Asesor actualizado'
+        : form.passwordInicial ? 'Asesor creado: ya puede ingresar con su email y la contraseña inicial'
+          : `Asesor creado: le enviamos un email a ${form.email} para que cree su contraseña`)
       setForm(null); cargar()
     } catch (err) {
       if (err instanceof ApiError) { setErrores(err.campos); setErrorForm(err.message) }
@@ -112,10 +113,10 @@ export default function AdminAsesores() {
             <TextField label="Especialidad" placeholder="Ej.: Bromatología, Tecnología de alimentos"
               value={form.especialidad} onChange={(e) => setForm({ ...form, especialidad: e.target.value })}
               error={!!errores.especialidad} helperText={errores.especialidad || ' '} />
-            <TextField label={form.id ? 'Nueva contraseña (opcional)' : 'Contraseña inicial *'} type="password"
+            <TextField label={form.id ? 'Nueva contraseña (opcional)' : 'Contraseña inicial (opcional)'} type="password"
               value={form.passwordInicial} onChange={(e) => setForm({ ...form, passwordInicial: e.target.value })}
               error={!!errores.passwordInicial}
-              helperText={errores.passwordInicial || (form.id ? 'Dejala vacía para no cambiarla' : 'Mínimo 8 caracteres, una letra y un número. Comunicásela al asesor.')} />
+              helperText={errores.passwordInicial || (form.id ? 'Dejala vacía para no cambiarla' : 'Si la dejás vacía, le enviamos un email para que cree su propia contraseña.')} />
             {errorForm && <Alert severity="error" sx={{ mt: 1 }}>{errorForm}</Alert>}
           </DialogContent>
         )}

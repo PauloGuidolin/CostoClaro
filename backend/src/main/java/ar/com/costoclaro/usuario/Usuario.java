@@ -62,6 +62,10 @@ public class Usuario {
     @Column(name = "fecha_alta", nullable = false)
     private LocalDateTime fechaAlta = LocalDateTime.now();
 
+    /** Historia #26, criterio 7: recibe el resumen diario de alertas por email. */
+    @Column(name = "resumen_alertas", nullable = false)
+    private boolean resumenAlertas = false;
+
     public boolean estaBloqueado() {
         return bloqueadoHasta != null && bloqueadoHasta.isAfter(LocalDateTime.now());
     }
@@ -102,4 +106,6 @@ public class Usuario {
     public int getIntentosFallidos() { return intentosFallidos; }
     public LocalDateTime getBloqueadoHasta() { return bloqueadoHasta; }
     public LocalDateTime getFechaAlta() { return fechaAlta; }
+    public boolean isResumenAlertas() { return resumenAlertas; }
+    public void setResumenAlertas(boolean resumenAlertas) { this.resumenAlertas = resumenAlertas; }
 }

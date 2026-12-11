@@ -72,6 +72,13 @@ public class UsuarioControlador {
         return servicio.editarPerfil(SesionActual.usuario().id(), datos);
     }
 
+    /** Historia #26, criterio 7: resumen diario de alertas por email (solo administrador de empresa). */
+    @PutMapping("/perfil/resumen-alertas")
+    @PreAuthorize("hasRole('ADMIN_EMPRESA')")
+    public UsuarioDto resumenAlertas(@RequestBody UsuarioDtos.ResumenAlertas datos) {
+        return servicio.cambiarResumenAlertas(SesionActual.usuario().id(), datos.activo());
+    }
+
     @PutMapping("/perfil/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cambiarPassword(@Valid @RequestBody CambiarPassword datos) {

@@ -15,6 +15,8 @@ export default function Ingresar() {
   const [recordarme, setRecordarme] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  // Aviso que deja la página de contraseña nueva al volver al inicio de sesión
+  const aviso = (ubicacion.state as { aviso?: string } | null)?.aviso
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
@@ -39,16 +41,15 @@ export default function Ingresar() {
   return (
     <PantallaAuth>
       <Typography variant="h5" align="center" sx={{ mb: 2 }}>Ingresá a tu cuenta</Typography>
-      {mensajeSalida && !error && <Alert severity="info" sx={{ mb: 2 }}>{mensajeSalida}</Alert>}
+      {aviso && !error && <Alert severity="success" sx={{ mb: 2 }}>{aviso}</Alert>}
+      {mensajeSalida && !aviso && !error && <Alert severity="info" sx={{ mb: 2 }}>{mensajeSalida}</Alert>}
       <Box component="form" onSubmit={enviar}>
         <Stack spacing={2}>
           <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           <TextField label="Contraseña" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <FormControlLabel control={<Checkbox checked={recordarme} onChange={(e) => setRecordarme(e.target.checked)} size="small" />} label="Recordarme" />
-            <Typography variant="body2" color="text.secondary" title="Se habilita cuando se configure el envío de emails">
-              ¿Olvidaste tu contraseña?
-            </Typography>
+            <Link component={RouterLink} to="/recuperar" variant="body2">¿Olvidaste tu contraseña?</Link>
           </Box>
           {error && <Alert severity="error">{error}</Alert>}
           <Button type="submit" variant="contained" size="large" disabled={enviando}>

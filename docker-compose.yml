@@ -36,6 +36,13 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost}
+      # Emails (recuperación de contraseña, invitaciones, resumen de alertas). Sin SMTP_HOST no se envían.
+      URL_PUBLICA: ${URL_PUBLICA:-http://localhost}
+      SPRING_MAIL_HOST: ${SMTP_HOST:-}
+      SPRING_MAIL_PORT: ${SMTP_PUERTO:-587}
+      SPRING_MAIL_USERNAME: ${SMTP_USUARIO:-}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_REMITENTE: ${MAIL_REMITENTE:-CostoClaro <no-responder@costoclaro.com.ar>}
 
   frontend:
     build: ./frontend

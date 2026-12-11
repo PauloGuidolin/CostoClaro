@@ -4,3 +4,11 @@ spring:
   datasource:
     username: root
     password: TU_CONTRASEÑA_DE_MYSQL
+  # Opcional: envío de emails (recuperación de contraseña, invitaciones, resumen de alertas).
+  # Sin esto, los emails no se envían y su contenido (con los enlaces) aparece en la consola del backend.
+  # Ejemplo con Gmail: usá una "contraseña de aplicación" (Cuenta de Google → Seguridad → Contraseñas de aplicaciones).
+  # mail:
+  #   host: smtp.gmail.com
+  #   port: 587
+  #   username: tu-cuenta@gmail.com
+  #   password: la-contraseña-de-aplicación

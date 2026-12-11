@@ -1,6 +1,6 @@
 import {
   Alert, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem,
-  Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip,
+  Snackbar, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip,
 } from '@mui/material'
 import EditIcon from '@mui/icons-material/EditOutlined'
 import BlockIcon from '@mui/icons-material/BlockOutlined'
@@ -19,6 +19,7 @@ export default function Usuarios() {
   const [form, setForm] = useState<Formulario | null>(null)
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
 
   const cargar = () => api.get<Usuario[]>('/usuarios').then(setLista).catch((e: ApiError) => setError(e.message))
   useEffect(() => { cargar() }, [])
@@ -28,7 +29,12 @@ export default function Usuarios() {
     setErrores({}); setError(null)
     try {
       if (form.id) await api.put(`/usuarios/${form.id}`, form)
-      else await api.post('/usuarios', form)
+      else {
+        await api.post('/usuarios', { ...form, passwordInicial: form.passwordInicial || null })
+        setAviso(form.passwordInicial
+          ? `Usuario creado. Ya puede ingresar con ${form.email} y la contraseña inicial.`
+          : `Usuario creado. Le enviamos un email a ${form.email} para que cree su contraseña.`)
+      }
       setForm(null); cargar()
     } catch (e) {
       if (e instanceof ApiError) { setErrores(e.campos); setError(e.message) }
@@ -89,7 +95,10 @@ export default function Usuarios() {
           {campo('email', 'Email *', { type: 'email' })}
           {campo('rol', 'Rol *', { select: true, children: ROLES_EMPRESA.map((r) => <MenuItem key={r.valor} value={r.valor}>{r.nombre}</MenuItem>) })}
           {campo('telefono', 'Teléfono')}
-          {!form?.id && campo('passwordInicial', 'Contraseña inicial *', { type: 'password' })}
+          {!form?.id && campo('passwordInicial', 'Contraseña inicial (opcional)', {
+            type: 'password',
+            helperText: errores.passwordInicial || 'Si la dejás vacía, le enviamos un email para que cree su propia contraseña.',
+          })}
           {error && <Alert severity="error">{error}</Alert>}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
@@ -97,6 +106,7 @@ export default function Usuarios() {
           <Button variant="contained" onClick={guardar}>{form?.id ? 'Guardar' : 'Crear usuario'}</Button>
         </DialogActions>
       </Dialog>
+      <Snackbar open={!!aviso} autoHideDuration={5000} onClose={() => setAviso(null)} message={aviso} />
     </>
   )
 }
