@@ -1,0 +1,5 @@
+# HTTPS para CostoClaro (perfil "https" de docker-compose). Caddy obtiene y renueva el certificado solo.
+{$DOMINIO} {
+	encode gzip
+	reverse_proxy frontend:80
+}

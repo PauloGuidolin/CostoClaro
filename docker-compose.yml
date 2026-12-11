@@ -1,0 +1,90 @@
+# CostoClaro con Docker Compose: base de datos, API, aplicación web y copias de seguridad diarias.
+#   1. Copiar .env.example como .env y completar las claves.
+#   2. docker compose up -d --build
+#   3. Abrir http://localhost (o el puerto definido en PUERTO_WEB).
+# Con dominio propio y HTTPS: definir DOMINIO en .env y usar "docker compose --profile https up -d --build".
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: costoclaro
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Definí DB_PASSWORD en el archivo .env}
+      TZ: America/Argentina/Buenos_Aires
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - datos-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PERFIL: prod
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Definí JWT_SECRET en el archivo .env (al menos 32 caracteres)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost}
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${PUERTO_WEB:-80}:80"
+
+  # Requerimiento de respaldo: copia diaria de la base; se conservan los últimos 30 días en la carpeta ./respaldos.
+  respaldo:
+    image: mysql:8.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${DB_PASSWORD}
+      TZ: America/Argentina/Buenos_Aires
+    volumes:
+      - ./respaldos:/respaldos
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        sleep 300  # la primera copia espera a que el backend cree las tablas
+        while true; do
+          archivo=/respaldos/costoclaro-$$(date +%Y-%m-%d).sql.gz
+          mysqldump -h db -uroot --single-transaction --routines --triggers costoclaro | gzip > "$$archivo.parcial" \
+            && mv "$$archivo.parcial" "$$archivo" && echo "Respaldo guardado: $$archivo"
+          find /respaldos -name 'costoclaro-*' -mtime +30 -delete
+          sleep 86400
+        done
+
+  # Opcional: HTTPS automático con Let's Encrypt (requiere un dominio que apunte al servidor y los puertos 80 y 443).
+  https:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      DOMINIO: ${DOMINIO:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - datos-caddy:/data
+
+volumes:
+  datos-mysql:
+  datos-caddy:
