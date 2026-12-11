@@ -44,7 +44,10 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
 ## Cómo correr
 - Backend: `cd backend && mvn spring-boot:run` (perfil `dev` carga usuarios demo, contraseña `Demo1234`).
   Credenciales de MySQL en `backend/application-local.yml` (no versionado; copiar del `.example`).
-- Tests: `cd backend && mvn test`
+- Tests: `cd backend && mvn test` (unitarios) · `mvn verify` (además integración; necesita MySQL, usa `costoclaro_test`).
+- Docker: `copy .env.example .env`, completar claves, `docker compose up -d --build` → http://localhost (o `PUERTO_WEB`).
+  En Windows hace falta Docker Desktop con WSL 2 y la "Plataforma de máquina virtual" activada.
+- API: http://localhost:8080/swagger-ui.html
 - Frontend: `cd frontend && npm install && npm run dev` → http://localhost:5173 (proxy `/api` → 8080).
 - Antes de commitear: `mvn test` en backend y `npm run build` en frontend deben pasar.
 - Repositorio: https://github.com/PauloGuidolin/CostoClaro (rama `main`). La facultad pide historial: **un commit por cada
@@ -99,7 +102,15 @@ con margen 35 %). Si cambiás el motor, esos tests tienen que seguir pasando.
   comparan por `producto_tipo` (catálogo que administra `ADMIN_SISTEMA`; la empresa lo elige en la ficha técnica).
   Solicitudes de asistencia al INTI (`solicitud_asistencia`). Además: envases con precio por pack
   (`InsumoServicio.precioEnvase`), diseño responsive (menú desplegable en móvil) y el logout vuelve a la portada.
-- ⏭️ **Sprint 9 (siguiente)**: pruebas integrales, despliegue con Docker, manual de usuario.
+- ✅ Sprint 9: pruebas de integración (`src/test/java/.../integracion/*IT.java`, base `PruebaIntegracion`, corren con
+  `mvn verify` vía failsafe contra la base `costoclaro_test`, que Flyway limpia en cada corrida): seguridad y roles,
+  aislamiento multiempresa, flujo de costeo completo y rendimiento (200 productos: recálculo < 3 s). El recálculo usa
+  `FlushModeType.COMMIT` dentro del bucle de `CosteoServicio.recalcularEmpresa` (antes tardaba 3,1 s por auto-flush; ahora
+  ~0,8 s): no quitarlo. Swagger con springdoc (`/swagger-ui.html`, `comun/ConfiguracionOpenApi`). `AdministradorInicial`
+  crea el primer `ADMIN_SISTEMA` desde `ADMIN_EMAIL`/`ADMIN_PASSWORD` si no hay ninguno (en `prod` no hay datos demo).
+  Despliegue con Docker Compose (`docker-compose.yml`: db, backend, frontend con nginx, respaldo diario 30 días en
+  `respaldos/`, y HTTPS opcional con Caddy en el perfil `https`); variables en `.env` (copiar de `.env.example`, no se
+  versiona). Manual de usuario en `docs/Manual de usuario.md`.
 
 Ya no quedan secciones `Proximamente`: `PENDIENTES` en `src/App.tsx` está vacío (se puede reutilizar si se agrega una
 sección planificada; al implementarla, marcar `disponible: true` en `src/components/Layout.tsx`).

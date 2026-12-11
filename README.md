@@ -22,7 +22,8 @@ La propuesta completa (actores, módulos, historias de usuario, maquetas, modelo
 costoclaro/
 ├── backend/    API REST (Spring Boot)
 ├── frontend/   Aplicación web (React)
-└── docs/       Propuesta del proyecto
+├── docs/       Propuesta del proyecto y manual de usuario
+└── docker-compose.yml   Instalación completa con Docker
 ```
 
 ## Cómo ejecutarlo (Windows)
@@ -71,8 +72,39 @@ Abrí http://localhost:5173
 
 ```powershell
 cd backend
-mvn test
+mvn test     # pruebas unitarias (motor de costeo, cálculo sectorial)
+mvn verify   # además, pruebas de integración contra MySQL
 ```
+
+Las pruebas de integración (`*IT.java`) usan una base aparte, `costoclaro_test`, que se borra y se vuelve a crear en cada
+corrida: nunca tocan la base `costoclaro`. Cubren seguridad y permisos por rol, aislamiento entre empresas, el flujo
+completo de costeo (cambio de precio → recálculo → margen → alertas → PDF/Excel/reportes) y rendimiento con 200 productos.
+
+### Documentación de la API
+
+Con el backend corriendo: http://localhost:8080/swagger-ui.html (Swagger / OpenAPI). Para probar endpoints protegidos,
+ingresá con `POST /api/auth/login`, copiá el token y pegalo en **Authorize**.
+
+## Instalación en un servidor (Docker)
+
+Requiere [Docker](https://www.docker.com/) con Docker Compose. Levanta la base de datos, la API, la aplicación web y una
+copia de seguridad diaria de la base (se guardan los últimos 30 días en `respaldos/`).
+
+```powershell
+copy .env.example .env
+# Editá .env: contraseña de la base, clave JWT y email/contraseña del primer administrador del sistema
+docker compose up -d --build
+```
+
+Abrí http://localhost (o el puerto de `PUERTO_WEB`). En producción no se cargan usuarios de prueba: ingresá con el
+`ADMIN_EMAIL` del `.env` y registrá las empresas desde la portada. Con un dominio propio, definí `DOMINIO` y usá
+`docker compose --profile https up -d --build` para tener HTTPS automático. Más detalles en el anexo del
+[manual de usuario](docs/Manual%20de%20usuario.md).
+
+## Manual de usuario
+
+[`docs/Manual de usuario.md`](docs/Manual%20de%20usuario.md): guía por rol (administrador de empresa, encargado de
+producción, responsable comercial, asesor del INTI y administrador del sistema) y preguntas frecuentes.
 
 ## Estado del desarrollo
 
@@ -80,14 +112,14 @@ mvn test
 |---|---|---|
 | 0 | Estructura del proyecto, modelo de datos inicial | ✅ |
 | 1 | Acceso (registro, login JWT, roles), Mi empresa, usuarios, perfil · motor de costeo con tests | ✅ |
-| 2 | Unidades de medida, insumos, envases e historial de precios | ⏳ |
-| 3 | Actualización masiva, mano de obra, gastos fijos, categorías | ⏳ |
-| 4 | Ficha técnica (asistente de 4 pasos) y cálculo de costos | ⏳ |
-| 5 | Hoja de costos, formación de precio, lista de precios | ⏳ |
-| 6 | Panel, alertas, simulador | ⏳ |
-| 7 | Reportes y administración del sistema | ⏳ |
-| 8 | Asesoramiento INTI, intervenciones, indicadores sectoriales | ⏳ |
-| 9 | Pruebas, despliegue, manual de usuario | ⏳ |
+| 2 | Unidades de medida, insumos, envases e historial de precios | ✅ |
+| 3 | Actualización masiva, mano de obra, gastos fijos, categorías | ✅ |
+| 4 | Ficha técnica (asistente de 4 pasos) y cálculo de costos | ✅ |
+| 5 | Hoja de costos, formación de precio, lista de precios | ✅ |
+| 6 | Panel, alertas, simulador | ✅ |
+| 7 | Reportes y administración del sistema | ✅ |
+| 8 | Asesoramiento INTI, intervenciones, indicadores sectoriales | ✅ |
+| 9 | Pruebas de integración, Swagger, despliegue con Docker, manual de usuario | ✅ |
 
 ## Licencia
 
